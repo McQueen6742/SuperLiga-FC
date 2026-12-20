@@ -85,7 +85,7 @@
       };
       timers[d.id] = createTimer();
     });
-    return { schema: 'superliga-fc-2026', version: 2, matches: matches, timers: timers, tiebreaks: {}, history: [] };
+    return { schema: 'superliga-fc-2026', version: 3, matches: matches, timers: timers, tiebreaks: {}, history: [], matchDetails: {}, featuredMatchId: null, notices: [], archives: [] };
   }
   function addHistory(state, text) {
     state.history.push({ ts: nowIso(), text: text });
@@ -290,17 +290,22 @@
     var s1 = toInt(input.s1), s2 = toInt(input.s2);
     if (!isInt(s1) || !isInt(s2)) return fail('Placar inválido. Use números inteiros de 0 a 99.');
     var pen1 = null, pen2 = null, winner = null;
+    var pp = parsePens(input.pen1, input.pen2);
+    if (pp.error) return fail(pp.error);
+    pen1 = pp.pen1; pen2 = pp.pen2;
+    var hasPens = pen1 !== null;
+    if (hasPens && s1 !== s2) return fail('A disputa de pênaltis só pode ser registrada quando o placar normal termina empatado.');
+    if (hasPens && pen1 === pen2) return fail('A disputa de pênaltis precisa ter um vencedor.');
     if (d.phase !== 'group') {
-      var pp = parsePens(input.pen1, input.pen2);
-      if (pp.error) return fail(pp.error);
-      pen1 = pp.pen1; pen2 = pp.pen2;
       if (s1 !== s2) winner = s1 > s2 ? r.p1 : r.p2;
       else {
-        if (input.winner !== r.p1 && input.winner !== r.p2) {
-          return fail('Partida eliminatória empatada: informe o vencedor oficial.');
-        }
-        winner = input.winner;
+        var penWinner = hasPens ? (pen1 > pen2 ? r.p1 : r.p2) : null;
+        if (input.winner && input.winner !== r.p1 && input.winner !== r.p2) return fail('Vencedor inválido para esta partida.');
+        winner = input.winner || penWinner || null;
+        if (!winner) return fail('Partida eliminatória empatada: informe o vencedor ou registre os pênaltis.');
       }
+    } else if (s1 === s2 && hasPens) {
+      winner = pen1 > pen2 ? r.p1 : r.p2; // desempate registrado, mas a tabela do grupo continua contando empate.
     }
     var m = state.matches[id];
     var prev = m.official;
@@ -343,14 +348,12 @@
     var d2 = input.d2 === undefined ? m.d2 : toInt(input.d2);
     if (!isInt(d1) || !isInt(d2)) return fail('Placar inválido. Use números inteiros de 0 a 99.');
     var dp1 = m.dp1, dp2 = m.dp2, dwinner = m.dwinner;
-    if (d.phase !== 'group') {
-      var pp = parsePens(input.pen1 === undefined ? m.dp1 : input.pen1, input.pen2 === undefined ? m.dp2 : input.pen2);
-      if (pp.error) return fail(pp.error);
-      dp1 = pp.pen1; dp2 = pp.pen2;
-      if (input.winner !== undefined) {
-        if (input.winner && !PLAYER[input.winner]) return fail('Vencedor inválido.');
-        dwinner = input.winner || '';
-      }
+    var pp = parsePens(input.pen1 === undefined ? m.dp1 : input.pen1, input.pen2 === undefined ? m.dp2 : input.pen2);
+    if (pp.error) return fail(pp.error);
+    dp1 = pp.pen1; dp2 = pp.pen2;
+    if (input.winner !== undefined) {
+      if (input.winner && !PLAYER[input.winner]) return fail('Vencedor inválido.');
+      dwinner = input.winner || '';
     }
     var changed = d1 !== m.d1 || d2 !== m.d2 || dp1 !== m.dp1 || dp2 !== m.dp2 || dwinner !== m.dwinner;
     m.d1 = d1; m.d2 = d2; m.dp1 = dp1; m.dp2 = dp2; m.dwinner = dwinner;
@@ -414,10 +417,172 @@
     return arr.slice(0, limit || 4).map(function (x) { return x.id; });
   }
 
+  /* ---------- Súmulas, estatísticas individuais e memória histórica ---------- */
+  function playerStats(state) {
+    var rows = {};
+    PLAYERS.forEach(function (p) {
+      rows[p.id] = { id: p.id, name: p.name, group: p.group, rank: p.rank, pj: 0, v: 0, e: 0, d: 0,
+        goals: 0, goalsAgainst: 0, assists: 0, yellowCards: 0, redCards: 0, mvp: 0,
+        penaltiesWon: 0, penaltiesLost: 0, walkovers: 0, points: 0 };
+    });
+    MATCH_DEFS.forEach(function (def) {
+      var o = validOfficial(state, def.id);
+      if (!o || !rows[o.p1id] || !rows[o.p2id]) return;
+      var a = rows[o.p1id], b = rows[o.p2id], detail = state.matchDetails && state.matchDetails[def.id] || {};
+      a.pj++; b.pj++;
+      a.goals += o.s1; a.goalsAgainst += o.s2;
+      b.goals += o.s2; b.goalsAgainst += o.s1;
+      if (def.phase === 'group' && o.s1 === o.s2) { a.e++; b.e++; a.points++; b.points++; }
+      else {
+        var result = outcome(state, def.id), w = result && result.winner;
+        if (w === a.id) { a.v++; b.d++; a.points += 3; }
+        else if (w === b.id) { b.v++; a.d++; b.points += 3; }
+        else { a.e++; b.e++; a.points++; b.points++; }
+      }
+      if (o.pen1 !== null && o.pen2 !== null && o.pen1 !== undefined && o.pen2 !== undefined) {
+        var pw = o.pen1 > o.pen2 ? a : (o.pen2 > o.pen1 ? b : null);
+        var pl = pw === a ? b : (pw === b ? a : null);
+        if (pw) pw.penaltiesWon++;
+        if (pl) pl.penaltiesLost++;
+      }
+      var assists = detail.assists || {}, yellow = detail.yellowCards || {}, red = detail.redCards || {};
+      a.assists += isInt(assists[a.id]) ? assists[a.id] : 0;
+      b.assists += isInt(assists[b.id]) ? assists[b.id] : 0;
+      a.yellowCards += isInt(yellow[a.id]) ? yellow[a.id] : 0;
+      b.yellowCards += isInt(yellow[b.id]) ? yellow[b.id] : 0;
+      a.redCards += isInt(red[a.id]) ? red[a.id] : 0;
+      b.redCards += isInt(red[b.id]) ? red[b.id] : 0;
+      var detailMatches = (!detail.p1id && !detail.p2id) || (detail.p1id === o.p1id && detail.p2id === o.p2id);
+      if (detailMatches && (detail.mvpId === o.p1id || detail.mvpId === o.p2id)) rows[detail.mvpId].mvp++;
+      if (detailMatches && detail.walkover && (detail.walkoverWinner === o.p1id || detail.walkoverWinner === o.p2id)) rows[detail.walkoverWinner].walkovers++;
+    });
+    return PLAYERS.map(function (p) { return rows[p.id]; });
+  }
+  function headToHead(state) {
+    var out = [], archived2026 = (state.archives || []).some(function (a) { return Number(a.season) === 2026; });
+    for (var i = 0; i < PLAYERS.length; i++) for (var j = i + 1; j < PLAYERS.length; j++) {
+      var a = PLAYERS[i], b = PLAYERS[j];
+      var r = { p1id: a.id, p2id: b.id, p1: a.name, p2: b.name, jogos: 0, v1: 0, v2: 0, empates: 0, gols1: 0, gols2: 0, p1Pen: 0, p2Pen: 0, partidas: [] };
+      function add(m, season, isGroup, currentWinner) {
+        if (!m || !((m.p1id === a.id && m.p2id === b.id) || (m.p1id === b.id && m.p2id === a.id))) return;
+        var direct = m.p1id === a.id, s1 = Number(m.s1) || 0, s2 = Number(m.s2) || 0;
+        r.jogos++;
+        r.gols1 += direct ? s1 : s2; r.gols2 += direct ? s2 : s1;
+        var win = currentWinner === undefined ? (isGroup && s1 === s2 ? null : (m.winner || (s1 > s2 ? m.p1id : s2 > s1 ? m.p2id : null))) : currentWinner;
+        if (!win) r.empates++; else if (win === a.id) r.v1++; else if (win === b.id) r.v2++;
+        var pen1 = m.pen1, pen2 = m.pen2;
+        if (pen1 !== null && pen1 !== undefined && pen2 !== null && pen2 !== undefined) {
+          var pw = pen1 > pen2 ? m.p1id : pen2 > pen1 ? m.p2id : null;
+          if (pw === a.id) r.p1Pen++; else if (pw === b.id) r.p2Pen++;
+        }
+        var score = direct ? s1 + ' x ' + s2 : s2 + ' x ' + s1;
+        var pens = pen1 === null || pen1 === undefined ? null : (direct ? pen1 + '–' + pen2 : pen2 + '–' + pen1);
+        r.partidas.push({ id: m.id, season: season, score: score, phase: m.phase || '', penalties: pens });
+      }
+      (state.archives || []).forEach(function (ar) {
+        (ar.matches || []).forEach(function (m) { add(m, ar.season, m.group === true || /^Grupo\b/.test(String(m.phase || ''))); });
+      });
+      if (!archived2026) MATCH_DEFS.forEach(function (d) {
+        var o = validOfficial(state, d.id); if (!o) return;
+        add({ id: d.id, p1id: o.p1id, p2id: o.p2id, s1: o.s1, s2: o.s2, pen1: o.pen1, pen2: o.pen2, winner: o.winner, phase: shortPhase(d) }, 2026, d.phase === 'group', outcome(state, d.id).winner);
+      });
+      if (r.jogos) out.push(r);
+    }
+    out.sort(function (x, y) { return y.jogos - x.jogos || x.p1.localeCompare(y.p1); });
+    return out;
+  }
+
+  function saveMatchSheet(state, id, input) {
+    if (!DEF[id]) return fail('Partida inexistente.');
+    input = input || {};
+    var r = resolveMatch(state, id);
+    if (!r.p1 || !r.p2) return fail('Os participantes desta partida ainda não estão definidos.');
+    function count(v, label) {
+      if (blank(v)) return 0;
+      var n = toInt(v);
+      if (!isInt(n)) throw new Error(label + ' precisa ser um número inteiro entre 0 e 99.');
+      return n;
+    }
+    var detail = {
+      p1id: r.p1, p2id: r.p2, assists: {}, yellowCards: {}, redCards: {}, mvpId: input.mvpId || '',
+      walkover: input.walkover === true || input.walkover === 'true' || input.walkover === 'on',
+      walkoverWinner: input.walkoverWinner || '', notes: String(input.notes || '').trim().slice(0, 1000)
+    };
+    try {
+      detail.assists[r.p1] = count(input.assists1, 'Assistências de ' + name(r.p1));
+      detail.assists[r.p2] = count(input.assists2, 'Assistências de ' + name(r.p2));
+      detail.yellowCards[r.p1] = count(input.yellow1, 'Amarelos de ' + name(r.p1));
+      detail.yellowCards[r.p2] = count(input.yellow2, 'Amarelos de ' + name(r.p2));
+      detail.redCards[r.p1] = count(input.red1, 'Vermelhos de ' + name(r.p1));
+      detail.redCards[r.p2] = count(input.red2, 'Vermelhos de ' + name(r.p2));
+    } catch (e) { return fail(e.message); }
+    if (detail.mvpId && detail.mvpId !== r.p1 && detail.mvpId !== r.p2) return fail('O melhor jogador precisa ser um dos participantes da partida.');
+    if (detail.walkover) {
+      if (!validOfficial(state, id)) return fail('Confirme o placar oficial antes de registrar um W.O.');
+      if (detail.walkoverWinner !== r.p1 && detail.walkoverWinner !== r.p2) return fail('Selecione o participante beneficiado pelo W.O.');
+      var official = validOfficial(state, id);
+      var winner = official.s1 > official.s2 ? official.p1id : official.s2 > official.s1 ? official.p2id : official.winner;
+      if (!winner || winner !== detail.walkoverWinner) return fail('O beneficiado pelo W.O. precisa corresponder ao vencedor do resultado oficial.');
+    } else detail.walkoverWinner = '';
+    state.matchDetails = state.matchDetails || {};
+    state.matchDetails[id] = detail;
+    addHistory(state, 'Súmula atualizada — partida ' + pad(id));
+    return { ok: true, msg: 'Súmula da partida salva.' };
+  }
+  function setFeaturedMatch(state, id) {
+    if (id !== null && id !== undefined && !validOfficial(state, id)) return fail('O destaque precisa ser uma partida com resultado oficial.');
+    state.featuredMatchId = state.featuredMatchId === id ? null : id;
+    addHistory(state, state.featuredMatchId ? 'Destaque da rodada definido — partida ' + pad(id) : 'Destaque da rodada removido');
+    return { ok: true, msg: state.featuredMatchId ? 'Destaque da rodada atualizado.' : 'Destaque removido.' };
+  }
+  function publishNotice(state, title, body) {
+    title = String(title || '').trim().slice(0, 90); body = String(body || '').trim().slice(0, 1200);
+    if (!title || !body) return fail('Preencha o título e o comunicado.');
+    state.notices = state.notices || [];
+    var notice = { id: String(Date.now()) + '-' + String(state.notices.length + 1), title: title, body: body, publishedAt: nowIso(), pinned: false };
+    state.notices.push(notice);
+    if (state.notices.length > 100) state.notices = state.notices.slice(-100);
+    addHistory(state, 'Comunicado publicado — ' + title);
+    return { ok: true, msg: 'Comunicado publicado para todos os usuários.' };
+  }
+  function deleteNotice(state, id) {
+    state.notices = (state.notices || []).filter(function (n) { return n.id !== String(id); });
+    addHistory(state, 'Comunicado removido');
+    return { ok: true, msg: 'Comunicado removido.' };
+  }
+  function archiveSeason(state) {
+    if (summary(state).done !== MATCH_DEFS.length || staleList(state).length) return fail('A temporada só pode ser arquivada quando todas as partidas estiverem confirmadas e sem resultados pendentes de reconfirmação.');
+    state.archives = state.archives || [];
+    if (state.archives.some(function (a) { return Number(a.season) === 2026; })) return fail('A temporada 2026 já está no Museu da SuperLiga.');
+    var stats = playerStats(state), p = podium(state);
+    var matches = MATCH_DEFS.map(function (d) {
+      var o = validOfficial(state, d.id), detail = state.matchDetails && state.matchDetails[d.id] || {};
+      return { id: d.id, phase: shortPhase(d), group: d.phase === 'group', p1id: o.p1id, p2id: o.p2id, s1: o.s1, s2: o.s2, pen1: o.pen1, pen2: o.pen2, winner: o.winner, confirmedAt: o.confirmedAt, mvpId: detail.mvpId || '', walkover: !!detail.walkover };
+    });
+    state.archives.push({ season: 2026, archivedAt: nowIso(), championId: p[0].id, runnerUpId: p[1].id, thirdId: p[2].id,
+      podium: p.map(function (x) { return { pos: x.pos, label: x.label, id: x.id, name: x.id ? name(x.id) : '' }; }), playerStats: stats, matches: matches });
+    addHistory(state, 'Temporada 2026 arquivada no Museu da SuperLiga');
+    return { ok: true, msg: 'Temporada arquivada no Museu da SuperLiga.' };
+  }
+  function awards(state) {
+    var stats = playerStats(state);
+    function top(field, inverse) {
+      var max = null, ids = [];
+      stats.forEach(function (p) {
+        if (!p.pj) return;
+        var v = p[field];
+        if (max === null || (inverse ? v < max : v > max)) { max = v; ids = [p.id]; }
+        else if (v === max) ids.push(p.id);
+      });
+      return { value: max, ids: ids };
+    }
+    return { scorers: top('goals'), assists: top('assists'), defense: top('goalsAgainst', true), mvp: top('mvp'), wins: top('v'), cards: top('yellowCards') };
+  }
+
   /* ---------- Backup ---------- */
   function exportData(state) {
     return JSON.stringify({
-      app: 'SUPERLIGA FC — CSL', schema: 'superliga-fc-2026', version: 2,
+      app: 'SUPERLIGA FC — CSL', schema: 'superliga-fc-2026', version: 3,
       exportedAt: nowIso(), state: state
     }, null, 2);
   }
@@ -444,15 +609,14 @@
         if (!isInt(o.s1) || !isInt(o.s2)) throw new Error(pre + 'placar oficial inválido.');
         if (!PLAYER[o.p1id] || !PLAYER[o.p2id] || o.p1id === o.p2id) throw new Error(pre + 'participantes inválidos.');
         var winner = null, pen1 = null, pen2 = null;
-        if (d.phase === 'group') {
-          if (o.p1id !== d.p1 || o.p2id !== d.p2) throw new Error(pre + 'o backup altera os grupos oficiais.');
-        } else {
+        if (d.phase === 'group' && (o.p1id !== d.p1 || o.p2id !== d.p2)) throw new Error(pre + 'o backup altera os grupos oficiais.');
+        if (isInt(o.pen1) && isInt(o.pen2) && o.s1 === o.s2 && o.pen1 !== o.pen2) { pen1 = o.pen1; pen2 = o.pen2; winner = pen1 > pen2 ? o.p1id : o.p2id; }
+        if (d.phase !== 'group') {
           if (o.s1 !== o.s2) winner = o.s1 > o.s2 ? o.p1id : o.p2id;
           else {
             if (o.winner !== o.p1id && o.winner !== o.p2id) throw new Error(pre + 'empate sem vencedor oficial.');
             winner = o.winner;
           }
-          if (isInt(o.pen1) && isInt(o.pen2)) { pen1 = o.pen1; pen2 = o.pen2; }
         }
         m.official = {
           s1: o.s1, s2: o.s2, p1id: o.p1id, p2id: o.p2id, pen1: pen1, pen2: pen2, winner: winner,
@@ -482,6 +646,30 @@
       st.history = raw.history.filter(function (h) { return h && typeof h.ts === 'string' && typeof h.text === 'string'; })
         .map(function (h) { return { ts: h.ts, text: h.text.slice(0, 400) }; }).slice(-500);
     }
+    if (raw.matchDetails && typeof raw.matchDetails === 'object') {
+      MATCH_DEFS.forEach(function (d) {
+        var x = raw.matchDetails[d.id]; if (!x || typeof x !== 'object') return;
+        var clean = { p1id: PLAYER[x.p1id] ? x.p1id : '', p2id: PLAYER[x.p2id] ? x.p2id : '', assists: {}, yellowCards: {}, redCards: {}, mvpId: PLAYER[x.mvpId] ? x.mvpId : '',
+          walkover: x.walkover === true, walkoverWinner: PLAYER[x.walkoverWinner] ? x.walkoverWinner : '', notes: typeof x.notes === 'string' ? x.notes.slice(0, 1000) : '' };
+        ['assists', 'yellowCards', 'redCards'].forEach(function (field) {
+          var src = x[field] || {};
+          PLAYERS.forEach(function (pl) { clean[field][pl.id] = isInt(src[pl.id]) ? src[pl.id] : 0; });
+        });
+        if (clean.walkover && !clean.walkoverWinner) clean.walkover = false;
+        var resolved = resolveMatch(st, d.id);
+        if ((clean.p1id && clean.p1id !== resolved.p1) || (clean.p2id && clean.p2id !== resolved.p2)) return;
+        st.matchDetails[d.id] = clean;
+      });
+    }
+    if (Number.isInteger(raw.featuredMatchId) && validOfficial(st, raw.featuredMatchId)) st.featuredMatchId = raw.featuredMatchId;
+    if (Array.isArray(raw.notices)) st.notices = raw.notices.filter(function (n) { return n && typeof n.title === 'string' && typeof n.body === 'string'; })
+      .map(function (n) { return { id: String(n.id || Date.now()), title: n.title.slice(0, 90), body: n.body.slice(0, 1200), publishedAt: typeof n.publishedAt === 'string' ? n.publishedAt : nowIso(), pinned: n.pinned === true }; }).slice(-100);
+    if (Array.isArray(raw.archives)) st.archives = raw.archives.filter(function (a) { return a && Number.isInteger(Number(a.season)) && Array.isArray(a.podium) && Array.isArray(a.matches); })
+      .map(function (a) { return { season: Number(a.season), archivedAt: typeof a.archivedAt === 'string' ? a.archivedAt : nowIso(), championId: PLAYER[a.championId] ? a.championId : null,
+        runnerUpId: PLAYER[a.runnerUpId] ? a.runnerUpId : null, thirdId: PLAYER[a.thirdId] ? a.thirdId : null,
+        podium: a.podium.slice(0, 6).map(function (x) { return { pos: isInt(x.pos) ? x.pos : 0, label: String(x.label || '').slice(0, 40), id: PLAYER[x.id] ? x.id : null, name: String(x.name || '').slice(0, 80) }; }),
+        playerStats: Array.isArray(a.playerStats) ? a.playerStats.filter(function (x) { return PLAYER[x.id]; }).slice(0, 6) : [],
+        matches: a.matches.slice(0, 11).filter(function (x) { return x && isInt(x.id) && DEF[x.id]; }) }; }).slice(-50);
     return st;
   }
   function importData(text) {
@@ -506,6 +694,8 @@
     nextMatches: nextMatches, lastResults: lastResults, exportData: exportData, importData: importData,
     sanitizeState: sanitizeState, addHistory: addHistory,
     timerDetails: timerDetails, setTimer: setTimer, startTimer: startTimer,
-    pauseTimer: pauseTimer, resetTimer: resetTimer, syncTimer: syncTimer
+    pauseTimer: pauseTimer, resetTimer: resetTimer, syncTimer: syncTimer,
+    playerStats: playerStats, headToHead: headToHead, saveMatchSheet: saveMatchSheet, setFeaturedMatch: setFeaturedMatch,
+    publishNotice: publishNotice, deleteNotice: deleteNotice, archiveSeason: archiveSeason, awards: awards
   };
 });
