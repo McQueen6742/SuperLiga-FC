@@ -57,18 +57,18 @@ jobs:
           const fs = require('node:fs');
 
           const html = fs.readFileSync('index.html', 'utf8');
-          const tags = [...html.matchAll(/<(script|link|img)\\b[^>]*>/gi)];
+          const tags = [...html.matchAll(/<(script|link|img)\b[^>]*>/gi)];
           const missing = [];
           const checked = [];
 
           for (const tag of tags) {
             const type = tag[1].toLowerCase();
             const attribute = type === 'link' ? 'href' : 'src';
-            const match = tag[0].match(/\\b(?:src|href)\\s*=\\s*(["'])(.*?)\\1/i);
+            const match = tag[0].match(/\b(?:src|href)\s*=\s*(["'])(.*?)\1/i);
             if (!match) continue;
 
             const reference = match[2].trim();
-            if (/^(?:[a-z][a-z0-9+.-]*:|\\/\\/|\\/|#)/i.test(reference)) continue;
+            if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|\/|#)/i.test(reference)) continue;
 
             const localPath = decodeURIComponent(reference.split(/[?#]/, 1)[0]);
             checked.push(localPath);
