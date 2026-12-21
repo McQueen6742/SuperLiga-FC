@@ -113,19 +113,24 @@ async function main() {
     const pages = [
       ['participantes', 'Participantes'],
       ['grupos', 'Grupos'],
-      ['calendario', 'Calendário'],
+      ['calendario', 'Calendário oficial'],
       ['resultados', 'Resultados'],
-      ['confrontos', 'Confrontos'],
-      ['estatisticas', 'Estatísticas'],
-      ['historia', 'História CSL']
+      ['confrontos', 'Histórico de confrontos'],
+      ['estatisticas', 'Central de Estatísticas'],
+      ['historia', 'História da SuperLiga']
     ];
 
     for (const [slug, heading] of pages) {
       await page.locator('.nav a[href="#' + slug + '"]').click();
-      await page.waitForFunction(expected => {
-        const title = document.querySelector('#view .page-title h2');
-        return title && title.textContent.trim() === expected;
-      }, heading);
+      try {
+        await page.waitForFunction(expected => {
+          const title = document.querySelector('#view .page-title h2');
+          return title && title.textContent.trim() === expected;
+        }, heading, { timeout: 10000 });
+      } catch (error) {
+        const actual = await page.locator('#view').innerText();
+        throw new Error('Falha na tela ' + slug + ': esperado "' + heading + '". Conteúdo atual: ' + actual.slice(0, 300));
+      }
     }
 
     assert.deepEqual(pageErrors, [], 'A interface gerou erros JavaScript no navegador');
