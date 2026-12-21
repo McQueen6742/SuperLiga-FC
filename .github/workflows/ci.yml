@@ -83,6 +83,9 @@ jobs:
           console.log('Referencias locais verificadas: ' + checked.length);
           NODE
 
+      - name: Executar testes das regras da competição
+        run: node --test tests/logic.test.js
+
       - name: Verificar sintaxe dos arquivos JavaScript
         shell: bash
         run: |
