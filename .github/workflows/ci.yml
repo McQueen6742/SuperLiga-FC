@@ -17,8 +17,8 @@ concurrency:
 jobs:
   validate:
     name: Validar estrutura e JavaScript
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
 
     steps:
       - name: Baixar codigo
@@ -28,6 +28,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Instalar Playwright e Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx --no-install playwright install --with-deps chromium
 
       - name: Conferir arquivos essenciais
         shell: bash
@@ -41,6 +46,8 @@ jobs:
             "js/sync-config.js"
             "js/cloud-sync.js"
             "js/app.js"
+            "tests/logic.test.js"
+            "tests/browser-smoke.js"
           )
 
           for file in "${required_files[@]}"; do
@@ -85,6 +92,9 @@ jobs:
 
       - name: Executar testes das regras da competição
         run: node --test tests/logic.test.js
+
+      - name: Testar a interface no Chromium
+        run: node tests/browser-smoke.js
 
       - name: Verificar sintaxe dos arquivos JavaScript
         shell: bash
