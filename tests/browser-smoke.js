@@ -67,12 +67,20 @@ async function main() {
     // A integração externa é isolada. Nenhuma chamada chega ao projeto Supabase real.
     await page.route('https://myujsclnwkkkiodttyun.supabase.co/**', async route => {
       const url = new URL(route.request().url());
-      if (url.pathname === '/auth/v1/health') {
-        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok' }) });
+      const corsHeaders = {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+        'Access-Control-Allow-Headers': '*'
+      };
+
+      if (route.request().method() === 'OPTIONS') {
+        await route.fulfill({ status: 204, headers: corsHeaders, body: '' });
+      } else if (url.pathname === '/auth/v1/health') {
+        await route.fulfill({ status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' }, body: JSON.stringify({ status: 'ok' }) });
       } else if (url.pathname.startsWith('/rest/v1/')) {
-        await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+        await route.fulfill({ status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' }, body: '[]' });
       } else {
-        await route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ message: 'Not found in test mock' }) });
+        await route.fulfill({ status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'Not found in test mock' }) });
       }
     });
 
@@ -83,10 +91,22 @@ async function main() {
     assert.equal(await page.locator('img.access-crest').evaluate(img => img.naturalWidth > 0), true);
 
     await page.locator('[data-act="access-visitor"]').click();
-    await page.waitForFunction(() => {
-      const account = document.querySelector('.nav-account');
-      return account && account.textContent.includes('VISITANTE');
-    });
+    try {
+      await page.waitForFunction(() => {
+        const account = document.querySelector('.nav-account');
+        return account && account.textContent.includes('VISITANTE');
+      }, null, { timeout: 12000 });
+    } catch (error) {
+      const diagnostic = await page.evaluate(() => ({
+        nav: document.querySelector('#nav')?.innerText || '',
+        view: document.querySelector('#view')?.innerText || '',
+        accessStatus: document.querySelector('#access-status')?.innerText || ''
+      }));
+      console.error('Falha ao entrar como visitante:', JSON.stringify(diagnostic));
+      console.error('Erros de rede:', JSON.stringify(networkErrors));
+      console.error('Erros da página:', JSON.stringify(pageErrors));
+      throw error;
+    }
 
     assert.equal(await page.locator('.nav a[href="#admin"]').count(), 0, 'Visitante não deve ver Administração');
 
