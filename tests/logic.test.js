@@ -142,10 +142,12 @@ test('decisão de desempate deixa de valer quando a assinatura do empate muda', 
   confirm(state, 3, 1, 0);
   assert.equal(SL.setTiebreak(state, 'A', ['maria', 'carlos', 'rodrigo']).ok, true);
 
-  confirm(state, 1, 4, 0);
+  confirm(state, 1, 0, 0); // A assinatura muda: agora só Rodrigo e Maria empatam.
+  confirm(state, 2, 1, 0);
   const ranking = SL.groupRanking(state, 'A');
-  assert.equal(ranking.tie, null);
-  assert.equal(ranking.rows[0].id, 'rodrigo');
+  assert.equal(ranking.tie.resolved, false);
+  assert.deepEqual(new Set(ranking.tie.ids), new Set(['rodrigo', 'maria']));
+  assert.equal(ranking.tie.pts, 4);
 });
 
 test('corrigir resultado de grupo invalida semifinal que perdeu seus participantes', () => {
