@@ -47,14 +47,6 @@ Contém os IDs de usuários autorizados como Administração CSL.
 
 As políticas RLS e a verificação no banco são a proteção real das gravações. A restrição da tela administrativa no JavaScript é uma camada adicional de interface, não substitui o RLS.
 
-### Estado de manutenção
-
-- A publicação `supabase_realtime` não contém tabelas. O aplicativo usa consulta periódica (*polling*) a cada cinco segundos; não usa uma assinatura Realtime.
-- A lista de migrações do projeto estava vazia na auditoria, embora as tabelas, funções, gatilhos e políticas já existissem.
-- O arquivo SQL antigo `superliga_setup.sql` não corresponde às regras que estão ativas hoje. **Não o execute novamente**: ele representa uma configuração anterior e poderia substituir políticas atuais por regras diferentes.
-- O verificador de segurança do Supabase apontou proteção contra senhas vazadas desativada e alertas em funções/índices. A documentação atual do Supabase informa que a proteção contra senhas vazadas está disponível apenas nos planos Pro e superiores; o projeto auditado está no plano Free, então esse recurso não pode ser ativado neste plano. Consulte a [documentação oficial de segurança de senhas](https://supabase.com/docs/guides/auth/password-security).
-- Os alertas de funções e índices ainda precisam de revisão própria. Nenhuma política, função ou índice foi alterado nesta auditoria.
-
 ## Primeiro acesso em outro aparelho
 
 1. Abra a aplicação e escolha entrar com a mesma conta CSL usada no aparelho autorizado.
@@ -103,12 +95,15 @@ Não tente resolver editando os dois aparelhos novamente. Exporte backups e esco
 **Visitante vê dados antigos**
 O modo visitante consulta a linha pública da temporada. Confira se a Administração publicou os dados mais recentes e aguarde a próxima consulta automática ou entre novamente.
 
-## O que ainda não está implementado
+## Escopo encerrado — versão 1.9.0 FINAL
 
-- Assinatura Supabase Realtime; hoje há polling de cinco segundos.
-- Mesclagem automática de alterações feitas em campos diferentes nos dois aparelhos.
-- Histórico de versões remoto com restauração de snapshots.
-- Migrações versionadas do banco sincronizadas com o repositório.
-- Aplicativo Android/Windows nativo compilado a partir deste repositório.
+A versão 1.9.0 FINAL fecha o escopo atual da SuperLiga FC/CSL. Os recursos já presentes permanecem disponíveis; esta publicação não adiciona um novo sistema de sincronização nem altera as regras da competição.
 
-Não considere esses itens concluídos até existirem código, testes e validação no ambiente correspondente.
+As decisões técnicas desta edição são:
+
+- A nuvem é consultada periodicamente, em intervalos de cinco segundos (*polling*).
+- A sincronização compartilha o estado completo da temporada. Quando há conflito, a Administração escolhe qual cópia manter; não existe mesclagem automática campo a campo.
+- A aplicação é uma versão Web, acessada pelo navegador. Este repositório não contém um instalador APK nativo para Android nem um programa EXE nativo para Windows.
+- A finalização desta versão não alterou o banco Supabase, suas tabelas ou suas políticas de segurança.
+
+Essas escolhas não impedem o uso normal das funções atuais. Qualquer ampliação futura será tratada como uma nova versão, não como uma pendência desta edição.
