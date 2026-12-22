@@ -38,6 +38,8 @@
     statusText = s;
     var el = document.getElementById('sync-status');
     if (el) el.textContent = s;
+    var conflictEl = document.getElementById('sync-conflict');
+    if (conflictEl) conflictEl.classList.toggle('hidden', !remoteConflict);
   }
   function setAppAccess(mode) {
     if (window.__SL_APP__ && typeof window.__SL_APP__.setAccessMode === 'function') {

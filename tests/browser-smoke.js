@@ -170,6 +170,7 @@ async function main() {
     });
 
     let cloudWrites = 0;
+    let simulateExternalChange = false;
     let resolveCloudWrite;
     const cloudWritePromise = new Promise(resolve => { resolveCloudWrite = resolve; });
     const remoteRow = {
@@ -212,6 +213,10 @@ async function main() {
       } else if (url.pathname === '/rest/v1/rpc/is_superliga_admin') {
         await json(200, true);
       } else if (url.pathname === '/rest/v1/superliga_state' && request.method() === 'GET') {
+        if (simulateExternalChange) {
+          simulateExternalChange = false;
+          remoteRow.updated_at = new Date(Date.now() + 15000).toISOString();
+        }
         await json(200, [remoteRow]);
       } else if (url.pathname === '/rest/v1/superliga_state' && request.method() === 'POST') {
         const body = request.postDataJSON();
@@ -269,9 +274,28 @@ async function main() {
     ]);
     assert.ok(cloudWrites >= 1, 'A alteração deve ser enviada mesmo sem localStorage');
     assert.equal(remoteRow.payload.matches[1].d1, 2, 'A nuvem simulada deve receber o rascunho atualizado');
+
+    // Simula uma edição em outro aparelho entre a leitura remota e o envio local.
+    simulateExternalChange = true;
+    await adminPage.locator('#f-s1').fill('3');
+    await adminPage.locator('[data-act="save-draft"]').click();
+    await adminPage.locator('#sync-conflict').waitFor({ state: 'visible', timeout: 8000 });
+
+    assert.equal(await adminPage.locator('#sync-conflict').isVisible(), true,
+      'O painel deve mostrar claramente que existe um conflito');
+    assert.match(await adminPage.locator('#sync-conflict').innerText(), /Baixar dados da nuvem/);
+    assert.match(await adminPage.locator('#sync-conflict').innerText(), /Enviar dados deste aparelho/);
+    assert.equal(cloudWrites, 1, 'O envio automático deve parar quando detectar conflito');
+    assert.equal(remoteRow.payload.matches[1].d1, 2,
+      'O conteúdo remoto não pode ser substituído automaticamente durante o conflito');
+    assert.equal(
+      await adminPage.evaluate(() => window.__SL_APP__.getState().matches[1].d1),
+      3,
+      'A cópia local deve permanecer disponível até o administrador decidir'
+    );
     assert.deepEqual(adminPageErrors, [], 'A interface administrativa gerou erros JavaScript');
 
-    console.log('Smoke test de recuperação aprovado: estado remoto aplicado, localStorage bloqueado e alteração enviada à nuvem simulada.');
+    console.log('Smoke test de recuperação aprovado: armazenamento local bloqueado, envio à nuvem simulada e conflito entre aparelhos sinalizado sem sobrescrita automática.');
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));
