@@ -26,7 +26,7 @@ Não coloque senhas, tokens de sessão, chaves Secret ou `service_role` nesse ar
 
 ## O que existe no banco atualmente
 
-Auditoria somente de leitura realizada em 22/12/2026:
+Auditoria somente de leitura realizada antes do fechamento desta versão:
 
 ### `public.superliga_state`
 
