@@ -603,15 +603,17 @@
     var h = '<div class="card mt sync-card"><div class="sync-head"><div><h3>Sincronização PC ↔ Android</h3><div class="small muted">Uma única base de dados para o aplicativo Windows e o celular.</div></div><span class="sync-pill">' + (info.loggedIn ? 'CONECTADO' : 'CSL CLOUD') + '</span></div>';
     h += '<div class="sync-status" id="sync-status" role="status">' + esc(info.status || 'Aguardando configuração') + '</div>';
     if (!info.configured) {
-      h += '<div class="alert warn">A conexão ainda não foi configurada. É necessário criar a base compartilhada Supabase, executar o arquivo SQL e preencher <b>js/sync-config.js</b>. Consulte <b>SINCRONIZACAO_SUPABASE.md</b> no pacote.</div>';
+      h += '<div class="alert warn">A conexão ainda não foi configurada. Confira os parâmetros públicos em <b>js/sync-config.js</b>. Consulte o <a href="https://github.com/McQueen6742/SuperLiga-FC/blob/main/SINCRONIZACAO_SUPABASE.md" target="_blank" rel="noopener noreferrer">guia de sincronização da CSL</a> antes de alterar o banco.</div>';
     } else if (!info.loggedIn) {
       h += '<div class="grid g2"><label class="f">E-mail da conta CSL<input id="sync-email" type="email" autocomplete="username" placeholder="seu e-mail"></label>' +
         '<label class="f">Senha<input id="sync-password" type="password" autocomplete="current-password" placeholder="senha da conta CSL"></label></div>' +
         '<div class="actions"><button class="btn gold" data-act="sync-login">Conectar este aparelho</button></div>' +
         '<div class="small muted">Use a mesma conta CSL no PC e no celular. A primeira conexão sem dados na nuvem envia os dados deste aparelho; os próximos aparelhos baixam essa cópia.</div>';
     } else {
-      h += '<div class="actions"><button class="btn cyan" data-act="sync-download">Baixar dados da nuvem</button><button class="btn gold" data-act="sync-upload">Enviar dados deste aparelho</button><button class="btn" data-act="sync-logout">Desconectar</button></div>' +
-        '<div class="small muted">A sincronização automática verifica alterações em intervalos curtos. Se os dois aparelhos forem alterados quase ao mesmo tempo, escolha qual versão manter nesta área.</div>';
+      h += '<div id="sync-conflict" class="alert warn' + (info.conflict ? '' : ' hidden') + '" role="alert">Há alterações diferentes entre este aparelho e a nuvem. <b>Baixar dados da nuvem</b> mantém a versão publicada; <b>Enviar dados deste aparelho</b> substitui a versão publicada pela cópia deste aparelho. Exporte backups antes de escolher.</div>' +
+        '<div class="actions"><button class="btn cyan" data-act="sync-download">Baixar dados da nuvem</button><button class="btn gold" data-act="sync-upload">Enviar dados deste aparelho</button><button class="btn" data-act="sync-logout">Desconectar</button></div>' +
+        '<div class="small muted">A sincronização automática verifica alterações a cada cinco segundos. As alterações não são mescladas automaticamente; quando houver conflito, escolha explicitamente qual versão manter.</div>' +
+        '<div class="small muted"><a href="https://github.com/McQueen6742/SuperLiga-FC/blob/main/SINCRONIZACAO_SUPABASE.md" target="_blank" rel="noopener noreferrer">Abrir guia de sincronização da CSL</a></div>';
     }
     h += '</div>';
     return h;
