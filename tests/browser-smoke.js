@@ -88,6 +88,16 @@ async function main() {
     });
 
     await page.goto(baseUrl, { waitUntil: 'networkidle' });
+
+    assert.equal(
+      await page.locator('meta[name="application-version"]').getAttribute('content'),
+      '1.9.0',
+      'A versão publicada no HTML deve ser 1.9.0'
+    );
+    assert.ok(
+      (await page.locator('footer').innerText()).includes('Versão 1.9.0 FINAL'),
+      'O rodapé deve identificar a edição final'
+    );
     await page.locator('[data-act="access-visitor"]').waitFor({ state: 'visible' });
 
     assert.match(await page.locator('#view').innerText(), /SUPERLIGA FC/);
