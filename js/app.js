@@ -100,7 +100,7 @@
   function showBanner() {
     var b = document.getElementById('banner');
     if (!storageOk) {
-      b.textContent = 'Atenção: o navegador bloqueou o armazenamento local. Os dados NÃO estão sendo salvos. Exporte um backup com frequência ou abra o site em outro navegador.';
+      b.textContent = 'Atenção: o armazenamento local está indisponível. Com a conta CSL administradora conectada, as alterações ainda podem ser enviadas à nuvem; sem conexão, não haverá cópia local. Exporte backups com frequência.';
       b.classList.remove('hidden');
     } else b.classList.add('hidden');
   }
