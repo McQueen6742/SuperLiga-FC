@@ -113,6 +113,21 @@ async function main() {
 
     assert.equal(await page.locator('.nav a[href="#admin"]').count(), 0, 'Visitante não deve ver Administração');
 
+    // Tentar ativar o modo administrativo pelo objeto global não pode dar privilégio.
+    await page.evaluate(() => window.__SL_APP__.setAccessMode('admin'));
+    assert.equal(
+      (await page.locator('.nav-account').innerText()).trim(),
+      'VISITANTE',
+      'A chamada pública não pode transformar um visitante em administrador'
+    );
+    assert.equal(await page.locator('.nav a[href="#admin"]').count(), 0);
+
+    await page.evaluate(() => { location.hash = '#admin'; });
+    await page.waitForFunction(() => location.hash !== '#admin');
+    assert.equal(await page.locator('.nav a[href="#admin"]').count(), 0,
+      'A rota administrativa deve continuar bloqueada para visitante');
+    await page.evaluate(() => window.__SL_APP__.setAccessMode('visitor'));
+
     const pages = [
       ['participantes', 'Participantes'],
       ['grupos', 'Grupos'],
