@@ -80,19 +80,27 @@
     }
   }
   function save() {
-    if (!storageOk) return;
-    try {
-      localStorage.setItem(KEY, JSON.stringify(state));
-      // Quando conectado, envia a mesma alteração para a base compartilhada PC <-> Android.
-      if (window.SLCloudSync && typeof window.SLCloudSync.queueSave === 'function') {
-        window.SLCloudSync.queueSave(state);
+    // A falha do armazenamento local não deve impedir o envio para a nuvem.
+    if (storageOk) {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(state));
+      } catch (e) {
+        storageOk = false;
+        showBanner();
       }
-    } catch (e) { storageOk = false; showBanner(); }
+    }
+
+    // A sincronização é independente do localStorage: um aparelho sem espaço
+    // ou com armazenamento bloqueado ainda pode publicar a alteração na CSL.
+    if (window.SLCloudSync && typeof window.SLCloudSync.queueSave === 'function') {
+      try { window.SLCloudSync.queueSave(state); }
+      catch (e) { toast('Não foi possível colocar a alteração na fila da nuvem: ' + e.message, 'err'); }
+    }
   }
   function showBanner() {
     var b = document.getElementById('banner');
     if (!storageOk) {
-      b.textContent = 'Atenção: o navegador bloqueou o armazenamento local. Os dados NÃO estão sendo salvos. Exporte um backup com frequência ou abra o site em outro navegador.';
+      b.textContent = 'Atenção: o armazenamento local está indisponível. Com a conta CSL administradora conectada, as alterações ainda podem ser enviadas à nuvem; sem conexão, não haverá cópia local. Exporte backups com frequência.';
       b.classList.remove('hidden');
     } else b.classList.add('hidden');
   }
@@ -934,12 +942,26 @@
       route();
     },
     applyRemoteState: function (remoteState) {
+      var nextState;
       try {
-        state = SL.sanitizeState(remoteState);
+        nextState = SL.sanitizeState(remoteState);
+      } catch (e) {
+        toast('Não foi possível aplicar os dados recebidos: ' + e.message, 'err');
+        return false;
+      }
+
+      // Atualiza o estado em memória mesmo quando o armazenamento local falha.
+      state = nextState;
+      try {
         localStorage.setItem(KEY, JSON.stringify(state));
-        route();
-        toast('A competição foi atualizada pelo outro aparelho.', 'warn');
-      } catch (e) { toast('Não foi possível aplicar os dados recebidos.', 'err'); }
+      } catch (e) {
+        storageOk = false;
+        showBanner();
+      }
+
+      route();
+      toast('A competição foi atualizada pelo outro aparelho.', 'warn');
+      return true;
     },
     refresh: function () { route(); }
   };

@@ -171,18 +171,26 @@
     return row;
   }
   function applyRemote(row) {
-    if (!row || !row.payload || !window.__SL_APP__ || typeof window.__SL_APP__.applyRemoteState !== 'function') return;
-    window.__SL_APP__.applyRemoteState(row.payload);
+    if (!row || !row.payload || !window.__SL_APP__ || typeof window.__SL_APP__.applyRemoteState !== 'function') {
+      setStatus('Não foi possível aplicar os dados recebidos da nuvem.');
+      return false;
+    }
+    var applied = window.__SL_APP__.applyRemoteState(row.payload);
+    if (applied === false) {
+      setStatus('Os dados da nuvem não foram aplicados. A cópia deste aparelho foi preservada.');
+      return false;
+    }
     lastRemoteAt = row.updated_at || lastRemoteAt;
     localPending = false;
     remoteConflict = null;
     setStatus('Sincronizado · dados públicos atualizados');
+    return true;
   }
   async function initialSync() {
     setStatus('Carregando dados da CSL...');
     var row = await fetchRemote();
     if (row) {
-      applyRemote(row);
+      if (!applyRemote(row)) throw new Error('Não foi possível aplicar a cópia recebida da nuvem.');
       setStatus('Conectado · dados compartilhados atualizados');
     } else if (isAdmin) {
       var app = window.__SL_APP__;
@@ -294,7 +302,7 @@
           setStatus('Alteração encontrada no outro aparelho · escolha qual versão manter');
           return;
         }
-        applyRemote(row);
+        if (!applyRemote(row)) return;
         setStatus('Sincronizado · alteração recebida da nuvem');
       }
     } catch (e) {
@@ -339,7 +347,8 @@
     try {
       var row = await fetchRemote();
       if (!row) throw new Error('Ainda não existe uma cópia publicada na nuvem.');
-      applyRemote(row); setStatus('Sincronizado · dados da nuvem aplicados');
+      if (!applyRemote(row)) throw new Error('Não foi possível aplicar a cópia recebida da nuvem.');
+      setStatus('Sincronizado · dados da nuvem aplicados');
       return true;
     } finally { busy = false; }
   }
@@ -349,7 +358,7 @@
     if (saveHandle) window.clearTimeout(saveHandle);
     saveHandle = window.setTimeout(function () {
       saveHandle = null;
-      pushLocal(false).catch(function (e) { setStatus('Alteração salva localmente · ' + e.message); });
+      pushLocal(false).catch(function (e) { setStatus('Não foi possível sincronizar automaticamente · ' + e.message); });
     }, 900);
   }
   async function init() {
