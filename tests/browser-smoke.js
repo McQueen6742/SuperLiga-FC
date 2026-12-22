@@ -165,7 +165,7 @@ async function main() {
     const corsHeaders = {
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      'Access-Control-Allow-Headers': '*'
+      'Access-Control-Allow-Headers': 'apikey, authorization, content-type, prefer'
     };
 
     await adminPage.route('https://myujsclnwkkkiodttyun.supabase.co/**', async route => {
@@ -227,10 +227,16 @@ async function main() {
       'A conta simulada de administradora deve receber o painel');
 
     // Um backup remoto inválido não pode substituir o estado atual.
+    const originalDraft = await adminPage.evaluate(() => window.__SL_APP__.getState().matches[1].d1);
     const invalidRemoteApplied = await adminPage.evaluate(() =>
       window.__SL_APP__.applyRemoteState({ matches: {} })
     );
     assert.equal(invalidRemoteApplied, false, 'Dados remotos inválidos devem ser rejeitados');
+    assert.equal(
+      await adminPage.evaluate(() => window.__SL_APP__.getState().matches[1].d1),
+      originalDraft,
+      'Dados remotos inválidos não podem substituir o estado atual'
+    );
 
     await adminPage.locator('.nav a[href="#admin"]').click();
     await adminPage.locator('#f-s1').fill('2');
@@ -247,6 +253,7 @@ async function main() {
       new Promise((_, reject) => setTimeout(() => reject(new Error('A alteração não foi enviada à nuvem simulada.')), 10000))
     ]);
     assert.ok(cloudWrites >= 1, 'A alteração deve ser enviada mesmo sem localStorage');
+    assert.equal(remoteRow.payload.matches[1].d1, 2, 'A nuvem simulada deve receber o rascunho atualizado');
     assert.deepEqual(adminPageErrors, [], 'A interface administrativa gerou erros JavaScript');
 
     console.log('Smoke test de recuperação aprovado: estado remoto aplicado, localStorage bloqueado e alteração enviada à nuvem simulada.');
