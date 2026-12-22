@@ -241,3 +241,69 @@ test('temporada não pode ser arquivada enquanto houver partidas pendentes', () 
   assert.equal(result.ok, false);
   assert.match(result.error, /só pode ser arquivada/);
 });
+
+test('temporada completa gera pódio correto e pode ser arquivada uma única vez', () => {
+  const state = freshState();
+  finishGroups(state);
+
+  // Semifinais: Rodrigo e Maria avançam.
+  confirm(state, 7, 2, 0);
+  confirm(state, 8, 1, 2);
+
+  // Classificações paralelas e decisões finais.
+  confirm(state, 9, 2, 0);  // 5º lugar: Carlos.
+  confirm(state, 10, 2, 1); // 3º lugar: Manoel.
+  confirm(state, 11, 3, 2); // Campeão: Rodrigo.
+
+  const summary = SL.summary(state);
+  assert.equal(summary.done, 11);
+  assert.equal(summary.pending, 0);
+  assert.equal(summary.phase, 'finished');
+
+  assert.deepEqual(
+    SL.podium(state).map(row => row.id),
+    ['rodrigo', 'maria', 'manoel', 'ramom', 'carlos', 'juninho']
+  );
+
+  const archived = SL.archiveSeason(state);
+  assert.equal(archived.ok, true);
+  assert.equal(state.archives.length, 1);
+  assert.equal(state.archives[0].championId, 'rodrigo');
+  assert.equal(state.archives[0].runnerUpId, 'maria');
+  assert.equal(state.archives[0].thirdId, 'manoel');
+
+  const duplicate = SL.archiveSeason(state);
+  assert.equal(duplicate.ok, false);
+  assert.match(duplicate.error, /já está no Museu/);
+});
+
+test('backup mantém confronto histórico sem duplicar a temporada arquivada', () => {
+  const state = freshState();
+  finishGroups(state);
+  confirm(state, 7, 2, 0);
+  confirm(state, 8, 1, 2);
+  confirm(state, 9, 2, 0);
+  confirm(state, 10, 2, 1);
+  confirm(state, 11, 3, 2);
+  assert.equal(SL.archiveSeason(state).ok, true);
+
+  const before = SL.headToHead(state).find(row =>
+    row.p1id === 'rodrigo' && row.p2id === 'maria'
+  );
+  assert.ok(before);
+  assert.equal(before.jogos, 2);
+  assert.equal(before.v1 + before.v2 + before.empates, 2);
+
+  const imported = SL.importData(SL.exportData(state));
+  assert.equal(imported.ok, true, imported.error);
+  assert.equal(imported.state.archives.length, 1);
+
+  const after = SL.headToHead(imported.state).find(row =>
+    row.p1id === 'rodrigo' && row.p2id === 'maria'
+  );
+  assert.ok(after);
+  assert.equal(after.jogos, 2, 'A temporada arquivada não pode ser contada de novo como temporada ativa');
+  assert.equal(after.v1, before.v1);
+  assert.equal(after.v2, before.v2);
+  assert.equal(after.empates, before.empates);
+});
