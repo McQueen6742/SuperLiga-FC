@@ -30,7 +30,11 @@
   var P = SL.pad, N = SL.name;
   function def(id) { return SL.DEF[id]; }
   function mm(id) { return state.matches[id]; }
-  function isAdmin() { return accessMode === 'admin'; }
+  function isAdmin() {
+    // A interface só mostra a Administração quando o módulo autenticado
+    // também confirma a permissão no Supabase.
+    return accessMode === 'admin' && syncInfo().isAdmin === true;
+  }
   function syncInfo() { return window.SLCloudSync ? window.SLCloudSync.getInfo() : {}; }
 
   function side(id, n) {
@@ -936,9 +940,13 @@
   window.__SL_APP__ = {
     getState: function () { return state; },
     setAccessMode: function (mode) {
+      if (mode === 'admin' && syncInfo().isAdmin !== true) {
+        // Chamadas locais ao objeto global não podem conceder privilégios.
+        mode = accessMode === 'visitor' || accessMode === 'user' ? accessMode : 'gate';
+      }
       accessMode = mode === 'admin' || mode === 'user' || mode === 'visitor' ? mode : 'gate';
       if (accessMode === 'gate') { history.replaceState(null, '', '#acesso'); }
-      else if ((location.hash || '').indexOf('#admin') === 0 && accessMode !== 'admin') { history.replaceState(null, '', '#inicio'); }
+      else if ((location.hash || '').indexOf('#admin') === 0 && !isAdmin()) { history.replaceState(null, '', '#inicio'); }
       route();
     },
     applyRemoteState: function (remoteState) {
