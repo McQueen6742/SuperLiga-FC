@@ -49,6 +49,7 @@ jobs:
             "tests/logic.test.js"
             "tests/browser-smoke.js"
             "SINCRONIZACAO_SUPABASE.md"
+            "VERSAO_FINAL.md"
           )
 
           for file in "${required_files[@]}"; do
