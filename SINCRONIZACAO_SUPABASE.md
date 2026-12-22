@@ -52,7 +52,8 @@ As políticas RLS e a verificação no banco são a proteção real das gravaç�
 - A publicação `supabase_realtime` não contém tabelas. O aplicativo usa consulta periódica (*polling*) a cada cinco segundos; não usa uma assinatura Realtime.
 - A lista de migrações do projeto estava vazia na auditoria, embora as tabelas, funções, gatilhos e políticas já existissem.
 - O arquivo SQL antigo `superliga_setup.sql` não corresponde às regras que estão ativas hoje. **Não o execute novamente**: ele representa uma configuração anterior e poderia substituir políticas atuais por regras diferentes.
-- O verificador de segurança do Supabase apontou proteção contra senhas vazadas desativada e alertas em funções/índices. Esses pontos ainda precisam de revisão própria; não foram alterados nesta auditoria.
+- O verificador de segurança do Supabase apontou proteção contra senhas vazadas desativada e alertas em funções/índices. A documentação atual do Supabase informa que a proteção contra senhas vazadas está disponível apenas nos planos Pro e superiores; o projeto auditado está no plano Free, então esse recurso não pode ser ativado neste plano. Consulte a [documentação oficial de segurança de senhas](https://supabase.com/docs/guides/auth/password-security).
+- Os alertas de funções e índices ainda precisam de revisão própria. Nenhuma política, função ou índice foi alterado nesta auditoria.
 
 ## Primeiro acesso em outro aparelho
 
