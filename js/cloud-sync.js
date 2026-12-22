@@ -358,7 +358,7 @@
     if (saveHandle) window.clearTimeout(saveHandle);
     saveHandle = window.setTimeout(function () {
       saveHandle = null;
-      pushLocal(false).catch(function (e) { setStatus('Alteração salva localmente · ' + e.message); });
+      pushLocal(false).catch(function (e) { setStatus('Não foi possível sincronizar automaticamente · ' + e.message); });
     }, 900);
   }
   async function init() {
