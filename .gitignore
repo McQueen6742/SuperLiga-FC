@@ -4,6 +4,7 @@
 **/bin/
 **/obj/
 **/dist/
+**/Releases/
 **/Output/
 
 # Configuração local do Android

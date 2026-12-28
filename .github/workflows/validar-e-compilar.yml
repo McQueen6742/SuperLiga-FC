@@ -1,4 +1,4 @@
-name: Validar e empacotar CRF 2.8.0
+name: Validar e publicar CRF 2.8.0
 
 on:
   push:
@@ -13,81 +13,144 @@ jobs:
     name: Testes automatizados
     runs-on: ubuntu-latest
     steps:
-      - name: Baixar código
-        uses: actions/checkout@v4
-      - name: Preparar Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verificar sintaxe
+      - name: Verificar sintaxe e executar testes
         run: |
           node --check js/app.js
           node --check js/logic.js
           node --check js/cloud-sync.js
-      - name: Testes da competição e temporada
-        run: node tests/test.js
-      - name: Testes do modo offline
-        run: node tests/test-offline-mode.js js/cloud-sync.js
-      - name: Testes de recuperação criptografada
-        run: node tests/test-recovery-encryption.js
-      - name: Testes de interface
-        run: node tests/smoke-ui.js
-      - name: Testes das fichas dos escudos
-        run: node tests/test-crest-modal.js
-      - name: Testes da API de conta e identidade
-        run: node tests/test-account-api.js
-      - name: Testes dos recursos de conta
-        run: node tests/test-account-features.js
-      - name: Testes Supabase Realtime (simulados)
-        run: node tests/test-realtime.js
-      - name: Testes do histórico remoto (simulados)
-        run: node tests/test-cloud-snapshots.js
-      - name: Testes de transição anual
-        run: node tests/test-season-transition.js
-      - name: Revisão estática de segurança
-        run: node tests/security-review.js
-      - name: Gerar pacote Web interno do Windows para validar integridade
+          node tests/test.js
+          node tests/test-offline-mode.js js/cloud-sync.js
+          node tests/test-recovery-encryption.js
+          node tests/smoke-ui.js
+          node tests/test-crest-modal.js
+          node tests/test-account-api.js
+          node tests/test-account-features.js
+          node tests/test-realtime.js
+          node tests/test-cloud-snapshots.js
+          node tests/test-season-transition.js
+          node tests/security-review.js
+          node tests/test-windows-updater.js
+      - name: Gerar bundle e fingerprint do site
         shell: bash
         run: |
           mkdir -p WindowsApp/Assets
-          rm -f WindowsApp/Assets/site.bundle.zip
           zip -qr WindowsApp/Assets/site.bundle.zip index.html css js images
           node <<'NODE'
           const fs = require('node:fs');
           const path = require('node:path');
           const crypto = require('node:crypto');
-          const root = process.cwd();
           const files = [];
           function walk(dir) {
-            for (const entry of fs.readdirSync(path.join(root, dir), {withFileTypes:true})) {
-              const rel = path.posix.join(dir, entry.name);
-              if (entry.isDirectory()) walk(rel);
-              else if (entry.isFile()) files.push(rel);
+            for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
+              const file = path.posix.join(dir, item.name);
+              if (item.isDirectory()) walk(file);
+              else if (item.isFile()) files.push(file);
             }
           }
-          for (const item of ['index.html','css','js','images']) {
+          for (const item of ['index.html', 'css', 'js', 'images']) {
             if (fs.statSync(item).isDirectory()) walk(item);
             else files.push(item);
           }
-          const manifest = files.sort().map(rel => rel + '|' + crypto.createHash('sha256').update(fs.readFileSync(rel)).digest('hex')).join('\n');
+          const manifest = files.sort().map(file => file + '|' + crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')).join('\n');
           const fingerprint = crypto.createHash('sha256').update(manifest).digest('hex');
           fs.writeFileSync('WindowsApp/Assets/site.bundle.sha256', fingerprint + '\n', 'ascii');
-          console.log('Bundle Web do Windows recriado; SHA-256:', fingerprint);
           NODE
-      - name: Consistência Web, Android e Windows
+      - name: Conferir consistência Web, Android e Windows
         run: node tests/package-consistency.js
 
   pacote-completo:
-    name: Gerar único ZIP do projeto completo
+    name: Gerar ZIP do projeto completo
     needs: validar
     runs-on: ubuntu-latest
     steps:
-      - name: Baixar código
-        uses: actions/checkout@v4
-      - name: Criar ZIP completo
-        run: zip -qr "CRF 2.8.0 - Projeto Completo.zip" . -x '.git/*' '**/build/*' '**/bin/*' '**/obj/*' '**/dist/*' '**/Output/*' '**/.gradle/*' 'AndroidApp/local.properties'
-      - name: Publicar único pacote
-        uses: actions/upload-artifact@v4
+      - uses: actions/checkout@v4
+      - name: Compactar fontes
+        run: zip -qr 'CRF 2.8.0 - Projeto Completo.zip' . -x '.git/*' '**/build/*' '**/bin/*' '**/obj/*' '**/dist/*' '**/Releases/*' '**/Output/*' '**/.gradle/*' 'AndroidApp/local.properties'
+      - uses: actions/upload-artifact@v4
         with:
           name: CRF 2.8.0 - Projeto Completo
           path: CRF 2.8.0 - Projeto Completo.zip
+
+  publicar-windows:
+    name: Compilar e publicar instalador automático
+    needs: validar
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Ler versão e verificar se já foi publicada
+        id: release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [xml]$project = Get-Content -Raw 'WindowsApp/SuperLigaFC.Windows.csproj'
+          $version = $project.SelectSingleNode('/Project/PropertyGroup/Version').InnerText.Trim()
+          $tag = "v$version"
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          gh release view $tag --repo $env:GITHUB_REPOSITORY 2>$null
+          if ($LASTEXITCODE -eq 0) { 'skip=true' >> $env:GITHUB_OUTPUT } else { 'skip=false' >> $env:GITHUB_OUTPUT }
+      - name: Disponibilizar ferramentas .NET
+        if: steps.release.outputs.skip != 'true'
+        shell: pwsh
+        run: |
+          "$env:USERPROFILE\.dotnet\tools" >> $env:GITHUB_PATH
+      - name: Instalar Velopack CLI
+        if: steps.release.outputs.skip != 'true'
+        run: dotnet tool install --global vpk --version 1.2.161
+      - name: Atualizar bundle Web
+        if: steps.release.outputs.skip != 'true'
+        shell: pwsh
+        run: ./WindowsApp/Update-SiteBundle.ps1
+      - name: Recuperar release anterior para criar delta
+        if: steps.release.outputs.skip != 'true'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $latest = gh release list --repo $env:GITHUB_REPOSITORY --limit 1 --json tagName | ConvertFrom-Json
+          if ($latest -and @($latest).Count -gt 0) {
+            vpk download github --repoUrl "https://github.com/$env:GITHUB_REPOSITORY" --outputDir Releases --channel win --token $env:GH_TOKEN
+            if ($LASTEXITCODE -ne 0) { throw 'Falha ao baixar a versão publicada anteriormente.' }
+          }
+      - name: Compilar aplicativo Windows
+        if: steps.release.outputs.skip != 'true'
+        shell: pwsh
+        run: |
+          dotnet publish WindowsApp/SuperLigaFC.Windows.csproj -c Release -r win-x64 --self-contained true -o "$env:RUNNER_TEMP\crf-publish"
+          if ($LASTEXITCODE -ne 0) { throw 'A compilação .NET falhou.' }
+      - name: Gerar Setup e pacotes delta
+        if: steps.release.outputs.skip != 'true'
+        shell: pwsh
+        run: |
+          vpk pack --packId CRF.ConfederacaoReinaldo --packVersion '${{ steps.release.outputs.version }}' --packDir "$env:RUNNER_TEMP\crf-publish" --mainExe SuperLigaFC.exe --packTitle CRF --packAuthors CRF --icon WindowsApp/Assets/superliga.ico --outputDir Releases --channel win --shortcuts Desktop,StartMenuRoot --releaseNotes WindowsApp/RELEASE_NOTES.md
+          if ($LASTEXITCODE -ne 0) { throw 'O Velopack não conseguiu gerar os pacotes.' }
+      - name: Publicar em GitHub Releases
+        if: steps.release.outputs.skip != 'true'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          vpk upload github --outputDir Releases --channel win --repoUrl "https://github.com/$env:GITHUB_REPOSITORY" --token $env:GH_TOKEN --publish --tag '${{ steps.release.outputs.tag }}' --targetCommitish main --releaseName 'CRF ${{ steps.release.outputs.version }} - Windows'
+          if ($LASTEXITCODE -ne 0) { throw 'A publicação no GitHub Releases falhou.' }
+      - name: Guardar instaladores como artefato
+        if: steps.release.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: CRF ${{ steps.release.outputs.version }} - Instalador Windows
+          path: |
+            Releases/*-Setup.exe
+            Releases/*-full.nupkg
+            Releases/*-delta.nupkg
+            Releases/releases.win.json
+          if-no-files-found: error

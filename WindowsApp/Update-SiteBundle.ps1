@@ -1,4 +1,4 @@
-param()
+﻿param()
 $ErrorActionPreference = 'Stop'
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $assetsDir = Join-Path $PSScriptRoot 'Assets'
@@ -41,7 +41,9 @@ try {
             $manifest.Add($relative + '|' + $fileHash)
         }
     }
-    $manifestText = [String]::Join("`n", @($manifest | Sort-Object))
+    $manifestArray = [string[]]@($manifest)
+    [Array]::Sort($manifestArray, [StringComparer]::Ordinal)
+    $manifestText = [String]::Join("`n", $manifestArray)
     $fingerprint = Get-Sha256 $manifestText
     $previousFingerprint = ''
     if (Test-Path -LiteralPath $fingerprintPath) { $previousFingerprint = (Get-Content -LiteralPath $fingerprintPath -Raw).Trim() }

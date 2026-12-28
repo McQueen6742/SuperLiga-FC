@@ -1,28 +1,21 @@
-﻿CRF 2.8.0 — PACOTE ÚNICO PARA WINDOWS
+CRF 2.8.0 — INSTALADOR WINDOWS COM ATUALIZAÇÃO AUTOMÁTICA
 
-COMO INSTALAR
-1. Extraia esta pasta do ZIP para um local do computador.
-2. Abra a pasta CRF 2.8.0 Windows.
-3. Execute Instalar CRF Windows.bat.
-4. Siga o assistente visual: escolha a pasta, os atalhos e se deseja abrir a CRF ao concluir.
+INSTALAR
+1. Abra a página oficial: https://github.com/McQueen6742/SuperLiga-FC/releases/latest
+2. Baixe CRF.ConfederacaoReinaldo-Setup.exe.
+3. Execute o instalador uma vez.
 
-O QUE O ASSISTENTE FAZ
-- Verifica Windows de 64 bits e SDK .NET 8.
-- Mostra se o WebView2 Runtime foi detectado e oferece a página oficial caso falte.
-- Atualiza e valida os arquivos internos do site.
-- Compila o aplicativo Windows como executável único e autocontido.
-- Instala no perfil do usuário e cria os atalhos selecionados.
+Depois da primeira instalação, a CRF verifica novas versões e baixa as atualizações automaticamente. Quando o pacote estiver pronto, ela perguntará se deseja reiniciar agora. Se escolher Não, a atualização será aplicada automaticamente na próxima abertura.
+
+MIGRAÇÃO DA INSTALAÇÃO ANTIGA
+É necessário executar o novo Setup uma única vez. A sessão e os dados locais do WebView2 ficam em %LOCALAPPDATA%\CSL\SuperLigaFC\WebView2Profile e são preservados durante a migração.
 
 REQUISITOS
 - Windows 10 ou 11 de 64 bits.
-- SDK .NET 8: https://dotnet.microsoft.com/pt-br/download/dotnet/8.0
-- Microsoft Edge WebView2 Runtime: https://developer.microsoft.com/microsoft-edge/webview2/
-- Internet na primeira compilação para restaurar as dependências NuGet.
+- Microsoft Edge WebView2 Runtime.
+- Internet para verificar/baixar atualizações.
 
-A instalação não exige permissões de administrador. O pacote não contém um EXE Windows pré-compilado; ele o prepara no próprio Windows usando o SDK instalado.
+O app continua abrindo mesmo quando a internet está indisponível. A consulta automática ocorre no máximo uma vez a cada 12 horas.
 
-CORREÇÃO DO ASSISTENTE
-Esta compilação corrige a barra inferior do assistente: os botões Voltar/Continuar ficam visíveis e a observação da primeira tela não invade a área dos botões. O aplicativo e os dados da CRF permanecem na versão 2.8.0.
-
-
-Correção adicional do instalador: o processo agora confirma a compilação pelo arquivo gerado e pela mensagem final do script, evitando falso erro de código de saída do cmd.exe. A cópia do executável é a etapa principal; falhas isoladas na criação dos atalhos são apresentadas como avisos, sem cancelar a instalação.
+CÓDIGO-FONTE
+Para compilar localmente, use WindowsApp/build-windows.bat com o SDK .NET 8. Para instalar a versão pronta, prefira sempre o Setup publicado em GitHub Releases.

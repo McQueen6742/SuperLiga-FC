@@ -1,38 +1,29 @@
 # CRF — aplicativo Windows 2.8.0
 
-O aplicativo Windows usa o Microsoft Edge WebView2 para apresentar a mesma interface CRF disponível na Web. O pacote de instalação contém o projeto-fonte e o site já compactado; o executável é compilado no computador durante a instalação.
+## Instalação recomendada
 
-## Instalação
+Baixe o instalador oficial **CRF.ConfederacaoReinaldo-Setup.exe** na página:
 
-Na pasta principal, execute **Instalar CRF Windows.bat**. O assistente visual:
+https://github.com/McQueen6742/SuperLiga-FC/releases/latest
 
-1. verifica Windows 64 bits e SDK .NET 8;
-2. mostra se o Microsoft Edge WebView2 Runtime foi encontrado;
-3. permite escolher o destino e os atalhos;
-4. atualiza/valida o site embutido e compila o projeto;
-5. copia o executável e cria os atalhos selecionados.
+Execute o Setup uma vez. A instalação é por usuário e não exige permissões de administrador. O Velopack cria os atalhos da Área de Trabalho e do Menu Iniciar. Depois disso, a própria CRF verifica atualizações, baixa somente os pacotes necessários quando há uma atualização incremental disponível e pede para reiniciar quando o pacote estiver pronto. Se a atualização não for aplicada imediatamente, será aplicada automaticamente na próxima abertura.
 
-A instalação padrão é `%LOCALAPPDATA%\Programs\CRF` e não exige privilégios de administrador. Se o WebView2 faltar, o executável poderá ser instalado, mas precisará do Runtime para abrir a interface.
+Na primeira migração a partir do instalador antigo, é necessário executar esse novo Setup uma única vez. A sessão e os dados locais do WebView2 são mantidos em `%LOCALAPPDATA%\CSL\SuperLigaFC\WebView2Profile`, fora da pasta substituída pelo atualizador.
 
 ## Requisitos
 
 - Windows 10 ou 11 de 64 bits.
-- SDK .NET 8 (o runtime sozinho não é suficiente para compilar).
-- Microsoft Edge WebView2 Runtime para executar o aplicativo.
-- Internet na primeira compilação para restaurar o pacote NuGet WebView2.
+- Microsoft Edge WebView2 Runtime.
+- Internet para consultar e baixar atualizações.
 
-## Arquivos principais
+O aplicativo continua abrindo normalmente quando a consulta de atualização falha ou não há conexão. As verificações são limitadas a uma por intervalo de 12 horas.
 
-- `WindowsApp/Assistente-Instalacao.ps1`: interface gráfica do assistente.
-- `WindowsApp/Install-CRF.ps1`: cópia do executável e atalhos.
-- `WindowsApp/build-windows.bat`: preparação e compilação .NET.
-- `WindowsApp/Assets/site.bundle.zip`: site embutido no aplicativo.
-- `WindowsApp/Assets/site.bundle.sha256`: impressão digital dos arquivos do site.
+## Compilação a partir do código-fonte
 
-## Sincronização e chat
+O projeto está em `WindowsApp/` e usa .NET 8, WebView2 e Velopack. Para gerar uma publicação local, execute `WindowsApp/build-windows.bat` em um computador Windows com o SDK .NET 8. O instalador gerado fica em `WindowsApp/dist/Releases/`.
 
-A sincronização usa a linha `temporada-2026` do projeto Supabase configurado em `js/sync-config.js`. O chat é privado: somente contas com vínculo de jogador aprovado podem ler e enviar mensagens. A migração `supabase/crf_2_8_0_chat_jogadores.sql` foi aplicada ao projeto Supabase conectado e suas políticas RLS foram verificadas.
+O bundle do site é gerado/validado por `WindowsApp/Update-SiteBundle.ps1`. Em tempo de execução, o aplicativo compara o fingerprint embutido com o pacote já extraído e só substitui `wwwroot` quando os arquivos do site mudam. O perfil WebView2 nunca fica na pasta versionada do instalador.
 
-## Limites desta distribuição
+## Publicação automática
 
-Este ZIP é um pacote-fonte. Ele não contém um EXE nativo pré-compilado. O aplicativo Windows, o APK Android e o instalador Inno Setup precisam ser compilados nos respectivos ambientes; esta preparação não executou compilação Windows/Android neste ambiente.
+Ao atualizar a versão `<Version>` em `SuperLigaFC.Windows.csproj` e enviar a mudança para `main`, o GitHub Actions compila o Windows, gera o instalador Velopack, prepara pacote delta com base na publicação estável anterior e cria uma publicação em GitHub Releases. O job usa `GITHUB_TOKEN`; não é necessário cadastrar segredo ou contratar hospedagem.

@@ -13,16 +13,16 @@ A CRF 2.8.0 traz uma revisão ampla da experiência, um chat privado exclusivo d
 - **Revamp visual:** nova composição rubro-negra, cartões e navegação mais consistentes, com efeitos leves e respeito a movimento reduzido.
 
 ### Instalação Windows
-Na pasta principal, execute **Instalar CRF Windows.bat**. O assistente verifica os requisitos, permite escolher a pasta e os atalhos, compila o aplicativo e instala a versão no perfil do usuário.
+Use o instalador oficial em [GitHub Releases](https://github.com/McQueen6742/SuperLiga-FC/releases/latest) (`CRF.ConfederacaoReinaldo-Setup.exe`). Após a primeira instalação, a CRF verifica, baixa e prepara as atualizações automaticamente. A primeira migração do instalador antigo exige executar esse Setup uma vez; feche a CRF antiga antes. O perfil e os dados locais do WebView2 são preservados.
 
-Requisitos: Windows 10/11 de 64 bits, SDK .NET 8, Microsoft Edge WebView2 Runtime e internet na primeira compilação para restaurar o pacote NuGet.
+Requisitos: Windows 10/11 de 64 bits e Microsoft Edge WebView2 Runtime. Para compilar a partir do código-fonte, use `WindowsApp/build-windows.bat` com o SDK .NET 8.
 
 ### Projetos e estrutura
 - Web: `index.html`, `css/`, `js/` e `images/`.
 - Android: `AndroidApp/` — JDK 17 + Android SDK Platform 36 / Build Tools 36.0.0; execute `AndroidApp/Gerar APK Windows.bat`. Versão: `versionCode` 36, `versionName` 2.8.0.
-- Windows: `WindowsApp/` — projeto .NET 8 + WebView2.
-- O bundle Web interno do Windows é gerado por `WindowsApp/Update-SiteBundle.ps1` antes da compilação e fica fora do versionamento.
-- Instalador gráfico: `Installer/` — script Inno Setup.
+- Windows: `WindowsApp/` — projeto .NET 8 + WebView2 + Velopack; atualizações distribuídas em GitHub Releases.
+- O bundle Web interno do Windows é gerado por `WindowsApp/Update-SiteBundle.ps1`; em execução, só é extraído novamente quando o fingerprint muda.
+- `Installer/` mantém o construtor Inno Setup legado; a instalação recomendada é o Setup Velopack publicado em GitHub Releases.
 - Documentos, migrações e relatórios: `Documentação/` e `supabase/`.
 
 ### Supabase e dados

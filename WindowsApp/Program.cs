@@ -2,10 +2,14 @@ using System;
 using System.Drawing;
 using System.IO;
 using System.IO.Compression;
+using System.Globalization;
 using System.Reflection;
 using System.Threading.Tasks;
+using System.Text;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
+using Velopack;
+using Velopack.Sources;
 using Microsoft.Web.WebView2.WinForms;
 
 namespace SuperLigaFC.WindowsApp;
@@ -15,6 +19,8 @@ internal static class Program
     [STAThread]
     private static void Main()
     {
+        // Deve ser a primeira chamada: trata os hooks de instalação/atualização do Velopack.
+        VelopackApp.Build().Run();
         ApplicationConfiguration.Initialize();
         Application.Run(new MainForm());
     }
@@ -35,7 +41,12 @@ internal sealed class MainForm : Form
         BackColor = Color.FromArgb(9, 9, 13);
         Icon = LoadApplicationIcon();
         Controls.Add(browser);
-        Shown += async (_, _) => await InitializeBrowserAsync();
+        Shown += async (_, _) =>
+        {
+            await InitializeBrowserAsync();
+            if (!allowClose && !IsDisposed)
+                _ = CheckForUpdatesAsync();
+        };
         FormClosing += ConfirmClose;
     }
 
@@ -62,7 +73,9 @@ internal sealed class MainForm : Form
             string siteRoot = Path.Combine(appRoot, "wwwroot");
             string profileRoot = Path.Combine(appRoot, "WebView2Profile");
             Directory.CreateDirectory(appRoot);
-            ExtractSiteBundle(siteRoot);
+            // O perfil WebView2 e os dados ficam fora da pasta versionada do Velopack.
+            // O site só é extraído novamente quando o fingerprint do pacote muda.
+            ExtractSiteBundleIfChanged(siteRoot);
 
             var environment = await CoreWebView2Environment.CreateAsync(null, profileRoot);
             await browser.EnsureCoreWebView2Async(environment);
@@ -124,6 +137,74 @@ internal sealed class MainForm : Form
         }
     }
 
+    private async Task CheckForUpdatesAsync()
+    {
+        string appRoot = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "CSL", "SuperLigaFC");
+        string lastCheckPath = Path.Combine(appRoot, "update-check.utc");
+
+        try
+        {
+            Directory.CreateDirectory(appRoot);
+            if (File.Exists(lastCheckPath) &&
+                DateTime.TryParse(File.ReadAllText(lastCheckPath), CultureInfo.InvariantCulture,
+                    DateTimeStyles.RoundtripKind, out DateTime lastCheck) &&
+                DateTime.UtcNow - lastCheck.ToUniversalTime() < TimeSpan.FromHours(12))
+            {
+                return;
+            }
+
+            var source = new GithubSource(
+                "https://github.com/McQueen6742/SuperLiga-FC",
+                accessToken: null,
+                prerelease: false);
+            var manager = new UpdateManager(source);
+            if (!manager.IsInstalled) return;
+
+            var update = await manager.CheckForUpdatesAsync();
+
+            if (update is null)
+            {
+                File.WriteAllText(lastCheckPath, DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture));
+                return;
+            }
+
+            await manager.DownloadUpdatesAsync(update);
+            File.WriteAllText(lastCheckPath, DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture));
+
+            if (IsDisposed || !Visible) return;
+
+            var answer = MessageBox.Show(
+                this,
+                "Uma atualização da CRF foi baixada e está pronta.\n\n" +
+                "Deseja reiniciar agora para concluir a instalação?\n" +
+                "Se escolher Não, a atualização será aplicada automaticamente na próxima vez que abrir a CRF.",
+                "CRF — Atualização pronta",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Information);
+
+            if (answer == DialogResult.Yes)
+            {
+                allowClose = true;
+                manager.ApplyUpdatesAndRestart(update);
+            }
+        }
+        catch (Exception ex)
+        {
+            // Uma falha de internet/consulta nunca deve impedir a abertura da CRF.
+            try
+            {
+                string logDirectory = Path.Combine(appRoot, "Logs");
+                Directory.CreateDirectory(logDirectory);
+                File.AppendAllText(
+                    Path.Combine(logDirectory, "updates.log"),
+                    $"[{DateTime.Now:O}] {ex.GetType().Name}: {ex.Message}{Environment.NewLine}");
+            }
+            catch { }
+        }
+    }
+
     private void ConfirmClose(object? sender, FormClosingEventArgs e)
     {
         if (allowClose) return;
@@ -136,27 +217,93 @@ internal sealed class MainForm : Form
         allowClose = true;
     }
 
-    private static void ExtractSiteBundle(string destination)
+    private static void ExtractSiteBundleIfChanged(string destination)
     {
-        Directory.CreateDirectory(destination);
         var assembly = Assembly.GetExecutingAssembly();
-        using Stream bundle = assembly.GetManifestResourceStream("SuperLigaFC.Assets.site.bundle.zip")
-            ?? throw new InvalidOperationException("Pacote interno do site não encontrado.");
-        using var archive = new ZipArchive(bundle, ZipArchiveMode.Read);
+        using Stream fingerprintStream = assembly.GetManifestResourceStream("SuperLigaFC.Assets.site.bundle.sha256")
+            ?? throw new InvalidOperationException("Fingerprint do pacote interno do site não encontrado.");
+        using var fingerprintReader = new StreamReader(fingerprintStream, Encoding.ASCII);
+        string expectedFingerprint = fingerprintReader.ReadToEnd().Trim();
+        if (expectedFingerprint.Length != 64 || expectedFingerprint.Any(c => !Uri.IsHexDigit(c)))
+            throw new InvalidDataException("Fingerprint do pacote interno do site inválido.");
 
-        string root = Path.GetFullPath(destination) + Path.DirectorySeparatorChar;
-        foreach (var entry in archive.Entries)
+        string markerPath = Path.Combine(destination, ".crf-site-bundle.sha256");
+        if (File.Exists(Path.Combine(destination, "index.html")) && File.Exists(markerPath))
         {
-            if (string.IsNullOrWhiteSpace(entry.Name)) continue;
-            string target = Path.GetFullPath(Path.Combine(destination, entry.FullName.Replace('/', Path.DirectorySeparatorChar)));
-            if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidDataException("O pacote do site contém um caminho inválido.");
-            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            using var input = entry.Open();
-            using var output = File.Create(target);
-            input.CopyTo(output);
+            try
+            {
+                if (string.Equals(File.ReadAllText(markerPath).Trim(), expectedFingerprint,
+                    StringComparison.OrdinalIgnoreCase))
+                    return;
+            }
+            catch { /* Um marcador ilegível faz o pacote ser reconstruído. */ }
+        }
+
+        string parent = Path.GetDirectoryName(Path.GetFullPath(destination))!;
+        Directory.CreateDirectory(parent);
+        string staging = destination + ".staging-" + Guid.NewGuid().ToString("N");
+        string backup = destination + ".backup-" + Guid.NewGuid().ToString("N");
+        Directory.CreateDirectory(staging);
+        bool oldDirectoryMoved = false;
+        bool newDirectoryInstalled = false;
+
+        try
+        {
+            using Stream bundle = assembly.GetManifestResourceStream("SuperLigaFC.Assets.site.bundle.zip")
+                ?? throw new InvalidOperationException("Pacote interno do site não encontrado.");
+            using var archive = new ZipArchive(bundle, ZipArchiveMode.Read);
+
+            string root = Path.GetFullPath(staging) + Path.DirectorySeparatorChar;
+            foreach (var entry in archive.Entries)
+            {
+                if (string.IsNullOrWhiteSpace(entry.Name)) continue;
+                string target = Path.GetFullPath(Path.Combine(staging,
+                    entry.FullName.Replace('/', Path.DirectorySeparatorChar)));
+                if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException("O pacote do site contém um caminho inválido.");
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                using var input = entry.Open();
+                using var output = File.Create(target);
+                input.CopyTo(output);
+            }
+
+            if (!File.Exists(Path.Combine(staging, "index.html")))
+                throw new InvalidDataException("O pacote do site não contém index.html.");
+            File.WriteAllText(Path.Combine(staging, ".crf-site-bundle.sha256"),
+                expectedFingerprint + Environment.NewLine, Encoding.ASCII);
+
+            if (Directory.Exists(destination))
+            {
+                Directory.Move(destination, backup);
+                oldDirectoryMoved = true;
+            }
+
+            Directory.Move(staging, destination);
+            newDirectoryInstalled = true;
+            if (oldDirectoryMoved)
+            {
+                try { Directory.Delete(backup, recursive: true); } catch { }
+                oldDirectoryMoved = false;
+            }
+        }
+        catch
+        {
+            if (newDirectoryInstalled && Directory.Exists(destination))
+                Directory.Delete(destination, recursive: true);
+            if (oldDirectoryMoved && Directory.Exists(backup) && !Directory.Exists(destination))
+                Directory.Move(backup, destination);
+            throw;
+        }
+        finally
+        {
+            if (Directory.Exists(staging)) Directory.Delete(staging, recursive: true);
+            if (Directory.Exists(backup) && Directory.Exists(destination))
+            {
+                try { Directory.Delete(backup, recursive: true); } catch { }
+            }
         }
     }
+
 }
 
 

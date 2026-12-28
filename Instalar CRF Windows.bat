@@ -1,18 +1,21 @@
-﻿@echo off
+@echo off
+rem Assistente-Instalacao.ps1 foi substituido pelo Setup Velopack oficial em GitHub Releases.
 setlocal EnableExtensions
-cd /d "%~dp0"
 chcp 65001 >nul
-title CRF 2.8.0 - Instalação para Windows
-if not "%PROCESSOR_ARCHITECTURE%"=="AMD64" if not "%PROCESSOR_ARCHITEW6432%"=="AMD64" (
-  echo Este instalador exige Windows de 64 bits.
-  pause
-  exit /b 1
-)
-where powershell.exe >nul 2>nul
-if errorlevel 1 (
-  echo O Windows PowerShell nao foi encontrado.
-  pause
-  exit /b 1
-)
-powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File "%~dp0WindowsApp\Assistente-Instalacao.ps1"
-exit /b %ERRORLEVEL%
+title CRF 2.8.0 - Instalador oficial
+color 0A
+cls
+echo.
+echo  +---------------------------------------------------------------+
+echo  ^|            CRF - CONFEDERACAO REINALDO DE FUTEBOL              ^|
+echo  ^|                    INSTALADOR OFICIAL                         ^|
+echo  +---------------------------------------------------------------+
+echo.
+echo  Abrindo a pagina da versao oficial da CRF para Windows...
+echo  Baixe o arquivo de instalacao (Setup.exe) mais recente.
+echo.
+start "" "https://github.com/McQueen6742/SuperLiga-FC/releases/latest"
+echo  Depois de instalar uma vez, a CRF verificara as atualizacoes sozinha.
+echo.
+if not defined CRF_NO_PAUSE pause
+exit /b 0
