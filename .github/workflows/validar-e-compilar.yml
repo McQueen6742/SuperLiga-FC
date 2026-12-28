@@ -69,9 +69,9 @@ jobs:
             if (fs.statSync(item).isDirectory()) walk(item);
             else files.push(item);
           }
-          const manifest = files.sort().map(rel => rel + '|' + crypto.createHash('sha256').update(fs.readFileSync(rel)).digest('hex')).join('\\n');
+          const manifest = files.sort().map(rel => rel + '|' + crypto.createHash('sha256').update(fs.readFileSync(rel)).digest('hex')).join('\n');
           const fingerprint = crypto.createHash('sha256').update(manifest).digest('hex');
-          fs.writeFileSync('WindowsApp/Assets/site.bundle.sha256', fingerprint + '\\n', 'ascii');
+          fs.writeFileSync('WindowsApp/Assets/site.bundle.sha256', fingerprint + '\n', 'ascii');
           console.log('Bundle Web do Windows recriado; SHA-256:', fingerprint);
           NODE
       - name: Consistência Web, Android e Windows
