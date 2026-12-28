@@ -1,0 +1,10 @@
+CRF 2.5.1 — EDIÇÃO ESTÁVEL
+
+Esta é a versão estável 2.5.1. O rótulo Beta foi removido porque esta edição não é uma versão de testes.
+
+Recursos mantidos da atualização 2.5.0: simulador equilibrado, estatísticas da Copa limitadas aos seis participantes oficiais, aba Mais simplificada, remoção das referências visíveis a assistências, perfis reformulados, rolagem preservada por aba e decoração festiva aplicada a toda a página Início. A identidade rubro-negra e os três escudos oficiais também foram preservados.
+
+Android: versionName 2.5.1; versionCode 33.
+Web e Windows: identificação 2.5.1.
+
+Este ZIP contém projetos-fonte. APK, EXE e instalador precisam ser compilados nos ambientes nativos. Não houve publicação no GitHub Pages nem alteração do banco Supabase.

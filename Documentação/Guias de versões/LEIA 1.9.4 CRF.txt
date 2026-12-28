@@ -1,0 +1,24 @@
+CRF — CONFEDERAÇÃO REINALDO DE FUTEBOL
+VERSÃO 1.9.4 — REVAMP 2
+
+O QUE MUDOU
+- Nova navegação lateral no computador e barra inferior no celular.
+- Nova identidade visual verde-floresta, ouro e lima.
+- Página inicial, cartões, tabelas, formulários, botões e Central de ferramentas redesenhados.
+- Novo conjunto de animações: entrada de telas, revelação ao rolar e microinterações.
+- A opção Animações continua disponível; a configuração de movimento reduzido do sistema também é respeitada.
+- Escudo da CRF preservado no topo e na assinatura institucional da aba Mais.
+
+O QUE NÃO MUDOU
+- Os seis participantes e o formato oficial da Copa Reinaldo.
+- O MVP continua escolhido manualmente pela Administração.
+- Nenhuma alteração no banco Supabase ou nas políticas RLS.
+
+ARQUIVOS
+- Site: index.html, css, js e images.
+- Android: projeto em AndroidApp.
+- Windows: projeto em WindowsApp; execute Instalar CRF Windows.bat em Windows com .NET SDK 8 e WebView2 Runtime.
+- Testes: node tests/test.js e os demais arquivos de teste em tests/.
+
+IMPORTANTE
+O pacote contém os projetos-fonte. EXE, APK assinado e instalador final precisam ser compilados no ambiente próprio. O GitHub Pages não é atualizado por este ZIP.

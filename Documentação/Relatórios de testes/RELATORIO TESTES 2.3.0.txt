@@ -1,0 +1,65 @@
+CRF 2.3.0 — RELATÓRIO DE VERIFICAÇÃO
+====================================
+Base: pacote-fonte CRF 2.2.0
+Atualização: correção do upload de avatares + revamp de animações e sombras
+
+CORREÇÃO DA FOTO
+----------------
+- `getMyProfile()` agora identifica se a linha de perfil já existe.
+- `saveMyProfile()` usa PATCH em perfil existente; POST/upsert só ocorre na criação.
+- `uploadMyAvatar()` grava a foto no Storage e atualiza o perfil por PATCH, sem reenviar
+  a chave avatar_key nem gerar um novo identificador.
+- A chave de diretório permanece imutável via trigger `crf_profiles_keep_avatar_key`.
+- A restrição `crf_profiles_avatar_path_owner` foi preservada.
+
+SUPABASE CONECTADO
+------------------
+- Migração aplicada diretamente: `crf_avatar_key_immutability_hotfix`.
+- Trigger ativo confirmado em `public.crf_profiles`.
+- Teste transacional: simulada a rotação indevida de avatar_key; o trigger preservou
+  a chave original e o caminho continuou coerente com a restrição CHECK.
+- ROLLBACK executado; o caminho de foto temporário não foi gravado.
+- Registro de perfil, administrador e estado da SuperLiga foram preservados.
+- Não foi enviado um arquivo de foto real durante a verificação; o teste de upload
+  foi feito pela API simulada do app, e o teste do trigger foi feito no banco.
+
+REVAMP VISUAL
+-------------
+- Entradas de página/cartões mais curtas, sem blur pesado.
+- Movimento uniforme; removidos deslocamentos laterais alternados.
+- Hover discreto no computador e resposta ao toque no celular.
+- Sombras em camadas para todos os escudos da CRF, SuperLiga e Copa Reinaldo.
+- Pulso contínuo do avatar removido.
+- Movimento reduzido do sistema e opção interna de desligar animações respeitados.
+- Web e assets Android sincronizados byte a byte.
+
+TESTES EXECUTADOS
+-----------------
+[OK] node --check js/cloud-sync.js
+[OK] node --check js/app.js
+[OK] node tests/test.js — 68 testes de lógica.
+[OK] node tests/smoke-ui.js — telas e navegação.
+[OK] node tests/test-offline-mode.js js/cloud-sync.js
+[OK] node tests/test-cloud-snapshots.js
+[OK] node tests/test-recovery-encryption.js
+[OK] node tests/test-realtime.js
+[OK] node tests/test-crest-modal.js
+[OK] node tests/security-review.js
+[OK] node tests/test-account-features.js — contrato do perfil, upload PATCH, chave imutável,
+     RLS, acessibilidade, animação e versões.
+[OK] node tests/test-account-api.js — upload de avatar e atualização PATCH simulados.
+[OK] node tests/package-consistency.js — pacote Web/Android, projetos nativos e bundle Windows.
+[OK] tinycss2 — CSS sem erros de parsing.
+[OK] XML AndroidManifest.xml e colors.xml.
+[OK] nove assets Web/Android idênticos.
+[OK] ZIP interno Windows — integridade e entradas essenciais.
+
+LIMITAÇÕES
+----------
+- Não foi compilado APK, EXE ou instalador nesta sessão.
+- Não foi feita instalação nem teste físico em celular ou Windows.
+- O GitHub Pages não foi publicado nesta sessão.
+- O upload final de uma foto real ainda deve ser testado pela conta no aplicativo.
+
+Resultado: código-fonte e verificações automatizadas concluídos; hotfix do banco remoto
+aplicado e verificado. Binários nativos/publicação permanecem pendentes.

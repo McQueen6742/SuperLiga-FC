@@ -1,0 +1,23 @@
+CRF 2.5.1 — RELATÓRIO DE TESTES
+
+Objetivo: corrigir a identificação da edição, retirando o rótulo Beta e alinhando as versões Web, Android, Windows e instalador.
+
+Verificações executadas após a alteração:
+- Testes de lógica.
+- Smoke test da interface e histórico público.
+- Modo offline.
+- Recuperação criptografada.
+- Realtime e snapshots.
+- Perfil, conta e permissões.
+- Revisão estática de segurança.
+- Consistência Web/Android/Windows.
+- Integridade do ZIP e sincronização do bundle Windows.
+
+Metadados finais:
+- Web: application-version 2.5.1.
+- Android: versionName 2.5.1; versionCode 33.
+- Windows: Version 2.5.1; AssemblyVersion/FileVersion 2.5.1.0.
+- Inno Setup: AppVersion 2.5.1; Instalador_CRF_2.5.1.
+- Scripts de geração exibem CRF 2.5.1, sem Beta.
+
+Limites: APK, EXE e instalador não foram compilados nesta preparação; sem testes físicos ou publicação.

@@ -1,0 +1,35 @@
+CRF 2.1.0 — RELATÓRIO DE TESTES
+
+Execução em: 23/12/2026
+Base: SUPERLIGA_FC_CRF_WINDOWS_ANDROID_2.0.0.zip
+
+RESULTADOS AUTOMATIZADOS
+- Lógica de competições e temporadas: 68 testes aprovados.
+- Modo offline e controle de acesso: aprovado.
+- Criptografia/restauração do arquivo de recuperação: aprovado.
+- Interface e fluxo das abas (smoke UI): aprovado.
+- Fichas e navegação dos escudos: aprovado.
+- Supabase Realtime (simulado): aprovado.
+- Snapshots e restauração administrativa (simulados): aprovado.
+- Revisão estática de segurança: aprovada.
+- Consistência do pacote Web/Android/Windows e bundle do Windows: aprovada.
+
+COBERTURA NOVA DA 2.1.0
+- Pesquisa não retorna jogador temporário removido/inativo, inclusive por partida da SuperLiga preservada no histórico.
+- Metadado Dados v6 · Administração protegida aparece apenas para admin na aba Início.
+- Decoração oficial do calendário aparece para usuário comum; prévia manual permanece exclusiva do admin.
+- Rótulos Jogador Oficial da CRF e Jogador Temporário da CRF.
+- Encerramento arquiva classificação e partidas da SuperLiga e inicia novo ciclo sem presenças, partidas ou pontos antigos.
+- Revamps visuais aplicados ao simulador, pódio, mata-mata, estatísticas, História/Museu e Painel CRF.
+- APK nomeado CRF 2.1.0.apk; versionCode 26 e versionName 2.1.0.
+
+VALIDAÇÃO DE ARQUIVOS
+- JavaScript verificado com node --check.
+- Arquivos Web sincronizados com os assets Android.
+- WindowsApp/Assets/site.bundle.zip reconstruído e validado; fingerprint SHA-256 atualizado.
+
+LIMITES DA VALIDAÇÃO
+- EXE, APK e instalador não foram compilados nesta sessão.
+- Não foram feitos testes em aparelhos físicos nem no Windows real.
+- GitHub Pages não foi publicado/atualizado.
+- Nenhuma alteração foi feita no projeto Supabase ou nas políticas RLS.

@@ -1,0 +1,3 @@
+RELATORIO DE TESTES INICIAL
+
+Este relatório histórico foi substituído pelo relatório de validação da versão final. Consulte RELATORIO TESTES 1.9.0 FINAL.txt.

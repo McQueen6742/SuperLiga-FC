@@ -1,0 +1,63 @@
+CRF — CONFEDERAÇÃO REINALDO DE FUTEBOL
+RELATÓRIO DE TESTES — VERSÃO 2.6.0
+Data da validação: 27/12/2026
+
+RESUMO
+- 71 testes de lógica aprovados.
+- Testes de interface e navegação aprovados.
+- Testes offline, recuperação criptografada, Realtime e snapshots aprovados.
+- Testes dos escudos, perfil, identidade por e-mail e feedback aprovados.
+- Revisão estática de segurança aprovada.
+- Consistência Web / Android / Windows e bundle interno do Windows aprovadas.
+
+ALTERAÇÕES VALIDADAS
+1. SIMULAR PARTIDA
+- Sem teto artificial de seis gols.
+- Probabilidades pré-jogo derivadas de ranking e forma aleatória do dia.
+- Gols divididos em primeiro e segundo tempo.
+- Ritmo do segundo tempo ajustado conforme placar e cartões vermelhos.
+- Relatório com xG, posse, finalizações, chances, escanteios, faltas, cartões, defesas, impedimentos, bolas na trave e linha do tempo.
+- Simulação identificada como fictícia; não altera placares, tabelas, súmulas ou histórico oficiais.
+
+2. ESTATÍSTICAS E DISCIPLINA
+- Título: “Estatísticas da Copa Reinaldo e SuperLiga”.
+- Visão combinada das duas competições, mantendo classificações oficiais independentes.
+- Ranking histórico “Jogador mais anjinho”, mostrando amarelos, vermelhos e total; menor total ocupa a primeira posição.
+- Jogadores temporários excluídos do elenco ativo não são listados nos rankings atuais.
+- Galeria de conquistas contém “Menos cartões vermelhos”.
+
+3. ADMINISTRAÇÃO E NAVEGAÇÃO
+- Ferramentas administrativas reunidas em seção própria na aba Mais.
+- Comunicação, perfil e novidades sem atalhos exclusivos da Administração.
+- Modo “Ver como usuário” preserva a aba pública atual e retorna à área administrativa anterior.
+- Scroll por rota preservado individualmente.
+
+TESTE ESTATÍSTICO ALEATÓRIO DO SIMULADOR
+10.000 partidas simuladas: Rodrigo (1º no ranking) x Carlos (6º no ranking).
+- Vitórias de Rodrigo: 6.359 (63,59%).
+- Vitórias de Carlos: 1.647 (16,47%).
+- Empates: 1.994 (19,94%).
+- Partidas com mais de seis gols de um participante: 53.
+- Maior placar observado: 9 gols para um participante.
+- Média de gols por partida: 3,249.
+Nota: amostra aleatória de teste do modelo, não previsão esportiva nem resultado histórico. Os resultados variam a cada execução.
+
+SUÍTES EXECUTADAS
+- tests/test.js — 71 testes de lógica passaram.
+- tests/smoke-ui.js — navegação, renderização de páginas, simulador, estatísticas, ranking disciplinar, modo público e rolagem passaram.
+- tests/test-offline-mode.js js/cloud-sync.js — passou.
+- tests/test-recovery-encryption.js — passou.
+- tests/test-realtime.js — passou.
+- tests/test-cloud-snapshots.js — passou.
+- tests/test-crest-modal.js — passou.
+- tests/test-account-features.js — passou.
+- tests/test-account-api.js — passou.
+- tests/security-review.js — passou.
+- tests/package-consistency.js — passou, incluindo fingerprint e conteúdo do bundle Windows.
+
+LIMITES DESTA ENTREGA
+- Este ZIP contém projetos-fonte e scripts.
+- APK, EXE e instalador Inno Setup não foram compilados nesta preparação.
+- Não foram feitos testes físicos em dispositivos.
+- O GitHub Pages não foi publicado/atualizado.
+- Nenhuma migração SQL foi necessária; o Supabase não foi alterado.

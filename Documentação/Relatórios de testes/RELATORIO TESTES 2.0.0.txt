@@ -1,0 +1,26 @@
+CRF 2.0.0 — RELATÓRIO FINAL DE TESTES
+Data da execução: 23/12/2026
+Base: SUPERLIGA_FC_CRF_WINDOWS_ANDROID_1.9.51.zip (otimizada)
+
+RESULTADOS AUTOMATIZADOS
+[PASSOU] node --check js/app.js
+[PASSOU] node --check js/logic.js
+[PASSOU] node tests/test.js — 67 testes de lógica passaram.
+[PASSOU] node tests/test-offline-mode.js js/cloud-sync.js — PIN, edições offline, proteção de acesso, conflitos e sincronização explícita.
+[PASSOU] node tests/test-recovery-encryption.js — recuperação AES-GCM/PBKDF2, senha incorreta rejeitada e ausência de token em texto legível.
+[PASSOU] node tests/smoke-ui.js — renderização das abas, prévia comemorativa administrativa no Início, súmula sem campo de assistências, laterais/escanteios, seções recolhíveis, persistência do estado, pesquisa Man"u"el → Manoel e formatos vertical/horizontal.
+[PASSOU] node tests/test-crest-modal.js — três escudos, descrições abaixo das imagens e clique sem navegação do cartão.
+[PASSOU] node tests/test-realtime.js — conexão, atualizações filtradas, estado remoto, fallback e ciclo de vida.
+[PASSOU] node tests/test-cloud-snapshots.js — lista administrativa, prévia, comparação e restauração com controle de concorrência.
+[PASSOU] node tests/security-review.js — revisão estática de ações administrativas, políticas principais, restauração concorrente, MVP manual e ausência de votação pública.
+[PASSOU] node tests/package-consistency.js — versão, recursos, sincronização Web/Android, bundle Windows e metadados.
+[PASSOU] WindowsApp/Assets/site.bundle.zip — integridade ZIP verificada; fingerprint SHA-256 corresponde aos arquivos Web.
+
+COBERTURA ADICIONAL 2.0.0
+- Teste novo para excluir uma partida publicada da SuperLiga, recalcular a classificação e registrar histórico/auditoria.
+- Teste de persistência de seção recolhida do Painel CRF após sair e voltar ao painel.
+- Teste do seletor de cartão horizontal e vertical e da resolução correspondente.
+- Teste da pesquisa aproximada com aspas inseridas em Man"u"el sem modificar o nome oficial.
+
+LIMITES DA VALIDAÇÃO
+Os testes de interface são automatizados em ambiente Node com DOM simulado; não equivalem a teste visual manual em navegador real. Não foi realizada compilação de EXE, APK ou instalador Inno Setup nesta execução e não foram feitos testes físicos em Android ou Windows. O GitHub Pages não foi publicado e nenhum banco Supabase, tabela ou política RLS foi alterado.

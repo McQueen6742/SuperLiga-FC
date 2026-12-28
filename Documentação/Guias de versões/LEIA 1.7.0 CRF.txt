@@ -1,0 +1,17 @@
+SUPERLIGA FC 1.7.0 — CRF
+
+ALTERAÇÕES
+- Carlos agora ocupa o 6º lugar no ranking de referência.
+- SuperLiga mantém apenas uma partida pendente por vez; finalize ou cancele a partida atual para sortear a próxima.
+- Ícone Android e Windows atualizado com o brasão oficial CRF 2026.
+- Cartões de compartilhamento totalmente redesenhados em formato vertical 1080 × 1350, com modelos de perfil, pódio e resultado.
+- Animações novas de entrada, transições, brilho e movimento ambiente, com opção de desativá-las e respeito à preferência de movimento reduzido.
+- Continuidade da conta Android: sessão mínima guardada em preferências privadas e incluída no backup/restauração Android.
+- Novo arquivo manual de recuperação `.slrec.json`, que pode ser importado depois de reinstalar o aplicativo.
+
+IMPORTANTE SOBRE A CONTA
+A restauração automática depende do backup Android estar habilitado e o sistema efetivamente restaurar os dados do app. O arquivo manual contém um token de sessão: mantenha-o em local privado, não envie para outras pessoas e gere outro se suspeitar que foi exposto. A sessão pode ser renovada e invalidar um arquivo manual antigo; gere outro perto da reinstalação. Se o token expirar ou for revogado, será necessário entrar com e-mail e senha novamente.
+
+INSTALAÇÃO
+Faça backup dos dados da competição antes de substituir arquivos. Atualize Android, Windows e site para a mesma versão antes de sincronizar.
+Este pacote contém os projetos-fonte; os binários APK/EXE precisam ser compilados nos ambientes indicados nos READMEs.

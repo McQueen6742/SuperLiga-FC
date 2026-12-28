@@ -1,0 +1,17 @@
+RELATÓRIO DE VERIFICAÇÃO — SUPERLIGA FC / CRF 1.7.0
+Data: 21/12/2026
+
+RESULTADOS
+- JavaScript: node --check em js/app.js, js/cloud-sync.js e js/logic.js — OK.
+- Testes de lógica: 49 testes aprovados.
+- Testes de interface: navegação compacta, renderização das páginas, controle de animações e estados offline aprovados.
+- O teste de lógica inclui o bloqueio da geração de uma segunda partida enquanto há um confronto pendente na SuperLiga.
+- Manifesto e arquivos XML Android passaram pela validação XML.
+- Os arquivos web foram sincronizados com os assets Android e o pacote embutido do Windows.
+
+LIMITES DESTA ENTREGA
+- APK Android não compilado nem instalado/testado fisicamente nesta execução.
+- EXE Windows não compilado nem testado nesta execução.
+- Site não publicado no GitHub Pages; o ZIP contém os arquivos-fonte atualizados.
+- A restauração automática depende do backup/restauração Android/Google e não é garantida.
+- O arquivo manual contém um token de sessão que pode ser renovado; gere uma cópia nova perto da reinstalação e mantenha-a confidencial.

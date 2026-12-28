@@ -1,0 +1,34 @@
+CRF — RELATÓRIO DE TESTES 1.9.1
+
+RESULTADO: TODOS OS TESTES LOCAIS EXECUTADOS PASSARAM.
+
+1. Regras e estado: 65 testes aprovados (inclui simulação, exclusão/restauração de jogador personalizado, proteção dos seis participantes oficiais, preservação de histórico, backup e virada de temporada).
+2. Modo offline: aprovado (PIN, edição offline, controle de acesso, conflitos e sincronização explícita).
+3. Recuperação criptografada: aprovado (arquivo AES-GCM/PBKDF2, token não legível, restauração correta e rejeição de senha incorreta).
+4. Interface: aprovado (rotas, abas, identidade dos escudos, simulação, gestão administrativa e fluxo de visitante/administrador).
+5. Calendário festivo: aprovado para Natal, Páscoa, Carnaval e data comum; a frase diária é produzida com base no dia.
+6. Central de notificações: aprovado pausar, manter o aviso desligado e reativar sem reapresentar atividades acumuladas durante a pausa.
+7. Supabase Realtime: aprovado em simulação (entrada, alterações filtradas, aplicação remota e fallback por polling).
+8. Snapshots remotos: aprovado em simulação (criação, listagem, prévia e restauração condicional).
+9. Revisão estática de segurança: aprovada (ações administrativas protegidas, RLS do projeto, ausência de votação pública de MVP, chave pública e diálogos de saída).
+10. Consistência do pacote: aprovado (versões Web/Android/Windows, cópia Android da interface, assets e documentos).
+11. Sintaxe JavaScript: aprovada para app.js, logic.js e cloud-sync.js.
+
+LIMITES DA VALIDAÇÃO
+- Testes de interface executados em ambiente simulado/VM, não em navegação física real.
+- Não houve teste em telefone Android ou computador Windows real nesta preparação.
+- APK, EXE e instalador não foram compilados aqui.
+- Não foram feitas alterações ao banco Supabase real.
+
+COMANDOS PRINCIPAIS EXECUTADOS
+node --check js/logic.js
+node --check js/app.js
+node --check js/cloud-sync.js
+node tests/test.js
+node tests/test-offline-mode.js js/cloud-sync.js
+node tests/test-recovery-encryption.js
+node tests/smoke-ui.js
+node tests/test-realtime.js
+node tests/test-cloud-snapshots.js
+node tests/security-review.js
+node tests/package-consistency.js

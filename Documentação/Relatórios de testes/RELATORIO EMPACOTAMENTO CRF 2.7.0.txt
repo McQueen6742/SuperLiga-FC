@@ -1,0 +1,35 @@
+CRF — CONFEDERAÇÃO REINALDO DE FUTEBOL
+RELATÓRIO DE ORGANIZAÇÃO DO PACOTE E INSTALAÇÃO — 2.7.0
+Data: 27/12/2026
+
+ORGANIZAÇÃO
+- Documentos, guias antigos, relatórios e histórico foram separados na pasta Documentação.
+- A pasta principal mantém apenas README, index.html, o launcher Windows e os diretórios dos projetos.
+- Os nomes de arquivos voltados à leitura humana foram ajustados para espaços e acentos.
+- Foram preservados nomes internos exigidos pelo Android Resource System, pelo Gradle e pelas migrações SQL do Supabase.
+- Os caminhos index.html, css, js e images continuam na raiz porque os projetos Android e Windows os utilizam na compilação.
+
+WINDOWS
+- Um único launcher: Instalar CRF Windows.bat.
+- Assistente visual rubro-negro com verificação de Windows x64, SDK .NET 8 e WebView2.
+- Escolha da pasta de instalação, atalho da Área de Trabalho, atalho do Menu Iniciar e abertura ao concluir.
+- Instalação no perfil do usuário, sem exigir privilégio administrativo.
+- O instalador gráfico Inno Setup também foi atualizado para permitir selecionar os atalhos e usa arte CRF, idioma pt-BR e estilo moderno.
+- O workflow incluído gera um único executável instalador Windows quando executado no GitHub Actions.
+
+VALIDAÇÃO EXECUTADA NESTA PREPARAÇÃO
+- 71 testes de lógica: aprovados.
+- Testes de modo offline: aprovados.
+- Testes de recuperação criptografada: aprovados.
+- Testes de interface e navegação: aprovados.
+- Testes dos escudos: aprovados.
+- Testes de Realtime e snapshots: aprovados.
+- Revisão estática de segurança: aprovada.
+- Consistência entre Web, Android e bundle Windows: aprovada.
+
+LIMITES
+- O ambiente de preparação é Linux e não possui SDK .NET nem Inno Setup para compilar o EXE nativo de Windows.
+- O assistente Windows e os scripts foram incluídos no pacote, mas não foi feito teste físico em Windows nesta preparação.
+- O APK Android também não foi recompilado nesta preparação; assets Web/Android foram sincronizados e verificados.
+- O repositório GitHub continua na versão antiga. A publicação integral não foi feita para evitar substituir o site atual por uma cópia parcial; o repositório precisa receber o conjunto completo de fontes e assets da 2.7.0.
+- Nenhuma alteração foi feita no Supabase.

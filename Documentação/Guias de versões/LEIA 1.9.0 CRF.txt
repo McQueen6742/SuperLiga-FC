@@ -1,0 +1,32 @@
+SUPERLIGA FC / CRF — VERSÃO 1.9.0 FINAL
+
+Base: pacote completo 1.9.0 Beta 3, finalizado com a seleção manual do melhor jogador pela Administração. A votação pública de MVP foi removida.
+
+ANTES DE ATUALIZAR
+- Exporte um backup JSON e guarde fora do aparelho.
+- Confirme a sincronização, se utiliza Supabase.
+- Não desinstale Android/Windows antes de verificar o backup.
+
+COMPETIÇÕES
+- Copa Reinaldo: seis participantes fixos, dois grupos, 11 partidas.
+- SuperLiga: elenco dinâmico, separada da Copa.
+- O melhor jogador é escolhido manualmente pela Administração CRF.
+
+RECURSOS 1.9.0
+- Integridade de backups e comparação em modo somente leitura.
+- Snapshots remotos, prévia e restauração compare-and-swap (dependem do SQL correspondente no Supabase).
+- Supabase Realtime com reconexão e polling de segurança.
+- PIN de administração offline e recuperação de conta criptografada.
+- Histórico, auditoria, Museu, notificações, pesquisa geral, cartões e estatísticas separadas.
+
+PLATAFORMAS
+- Web: abra index.html por servidor local ou acesse o site publicado.
+- Windows: execute Instalar CRF Windows.bat em Windows com SDK .NET 8 e WebView2 Runtime.
+- Android: siga AndroidApp/Leia-me Android PT-BR.md; exige JDK 17 e Android SDK Platform 36.
+- Instalador Windows: exige Inno Setup 6 após gerar o EXE.
+
+BANCO DE DADOS
+Nenhuma migração foi aplicada ao Supabase real nesta entrega. O Realtime e os snapshots remotos dependem da configuração correspondente. Não execute o setup inteiro num projeto existente sem backup e revisão.
+
+TESTES
+Consulte RELATORIO TESTES 1.9.0 FINAL.txt.

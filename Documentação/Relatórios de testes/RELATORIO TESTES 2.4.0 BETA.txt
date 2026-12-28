@@ -1,0 +1,169 @@
+CRF 2.4.0 BETA — RELATÓRIO DE VERIFICAÇÃO
+Base: SUPERLIGA_FC_CRF_WINDOWS_ANDROID_2.3.2.zip
+Escopo: identidade rubro-negra da interface e integração dos três escudos oficiais enviados pela organização.
+Resumo: 68 testes de lógica + suítes de UI, offline, snapshots, conta, segurança e consistência aprovados.
+Limite: APK, EXE e instalador não foram compilados nesta preparação; não houve testes em dispositivos físicos.
+
+===== node tests/test.js =====
+Estado inicial
+  ok  6 participantes, 11 partidas, grupos corretos
+  ok  ranking inicial corrigido (1,2,3,4,5,6)
+  ok  tabelas zeradas, nada classificado, pódio indefinido
+Fase de grupos
+  ok  rascunho não altera a classificação
+  ok  vitória, empate e derrota somam corretamente
+  ok  corrigir resultado recalcula sem duplicar
+  ok  confirmar o mesmo resultado duas vezes não duplica nem gera histórico
+  ok  remover resultado oficial desfaz estatísticas
+  ok  validações de placar
+  ok  empate em pontos com grupo encerrado exige decisão da organização
+  ok  decisão de desempate é invalidada se o resultado mudar
+  ok  empate parcial de 2 jogadores é detectado
+Mata-mata
+  ok  chaveamento é preenchido ao encerrar os grupos
+  ok  não preenche confrontos antes do fim do grupo
+  ok  não confirma partida eliminatória sem participantes definidos
+  ok  semifinais definem finalistas e disputa de 3º
+  ok  eliminatória empatada exige vencedor informado; pênaltis ficam separados
+  ok  vencedor não é derivado dos pênaltis quando há vencedor informado diferente
+  ok  corrigir grupo que muda participantes invalida mata-mata dependente
+  ok  pódio completo e fim da competição
+  ok  próximas partidas e últimos resultados
+Rascunhos, histórico e migração
+  ok  rascunhos não confirmados ficam fora da classificação
+  ok  campos antigos de data, hora e situação são ignorados ao importar
+  ok  histórico registra confirmação, correção e remoção
+Cronômetros por partida
+  ok  cada partida começa com cronômetro independente de 10 minutos
+  ok  ajustar duração valida minutos e segundos e reinicia o relógio
+  ok  iniciar, pausar e zerar funcionam sem afetar outro cronômetro
+  ok  cronômetro encerra em zero e exige zerar antes de iniciar novamente
+  ok  cronômetro em andamento continua contando após exportar e importar backup
+Backup
+  ok  exportar e importar preserva tudo
+  ok  importação rejeita arquivos inválidos ou que alteram os grupos
+
+Expansão CSL 1.4.0
+  ok  empate na fase de grupos pode ter disputa de pênaltis sem alterar os pontos do grupo
+  ok  súmula x1 registra laterais, escanteios, cartões e MVP sem novas assistências
+  ok  destaque da rodada exige jogo oficial e pode ser removido
+  ok  comunicados são publicados, limitados e removidos
+  ok  confronto direto apresenta retrospecto e placares na ordem dos participantes
+  ok  temporada só entra no Museu após todas as partidas válidas e o arquivo fica íntegro
+  ok  migração de backup antigo cria estruturas novas sem perder os resultados
+
+SuperLiga dinâmica · CRF 1.7.0
+  ok  presença aceita apenas participantes válidos sem criar ruído no histórico
+  ok  gerador cria partida inédita somente entre os presentes e bloqueia outra pendente
+  ok  classificação da SuperLiga aplica 3 pontos por vitória e 1 por empate
+  ok  backup preserva presença e partidas dinâmicas da SuperLiga
+  ok  Administração remove partida publicada da SuperLiga e recalcula a classificação
+
+REVAMP 1.5.0
+  ok  auditoria registra confirmação, correção e remoção sem duplicar o placar
+  ok  gerador oficial registra a chave e reconhece repetição sem duplicar
+  ok  sequência individual respeita empate de grupo mesmo com pênaltis extras
+  ok  comunicados e decisões administrativas também entram na auditoria
+  ok  prêmio disciplinar considera menor número de amarelos entre quem jogou
+  ok  iniciar nova temporada arquiva a atual e preserva histórico, auditoria e comunicados
+  ok  virada arquiva a classificação e os jogos da SuperLiga e inicia a edição seguinte zerada
+  ok  backup preserva auditoria, temporada e chaveamento oficial
+
+REVAMP 1.8.0 · elenco e virada de temporada
+  ok  adicionar jogador cria id seguro, registra auditoria e persiste no backup
+  ok  retirar jogador preserva histórico e remove apenas do elenco ativo
+  ok  não permite retirar jogador envolvido em partida pendente
+  ok  virada automática arquiva temporada parcial sem inventar campeão e guarda pendências
+  ok  temporada completa preserva campeão oficial na virada
+
+REVAMP 1.9.0 · correções e integridade
+  ok  arquivamento conclui a Copa mesmo com partida pendente na SuperLiga, sem inventar campeão SL
+  ok  arquivo parcial pode ser atualizado quando a outra competição termina, sem duplicar a temporada
+  ok  MVP da SuperLiga só aceita participante do confronto e alimenta estatística separada
+  ok  validar backup com elenco diferente não altera elenco ativo antes da confirmação
+  ok  restauração preserva histórico, auditoria, comunicados e temporadas acima dos limites antigos
+  ok  backup legado sem estatísticas separadas permite derivar Copa e SuperLiga pelos jogos arquivados
+Recursos 1.9.1
+  ok  simulador considera ranking, calcula probabilidades e não altera o estado oficial
+  ok  simulador permite zebra contra um participante melhor ranqueado
+  ok  excluir jogador personalizado remove-o do elenco atual sem apagar partidas e permite restaurar
+  ok  restaurar jogador excluído respeita se ele estava ativo ou retirado antes da exclusão
+  ok  não permite excluir um dos seis participantes fixos da Copa Reinaldo
+  ok  lista de jogadores excluídos sobrevive ao backup e à próxima temporada
+
+Total: 68 testes passaram
+===== node tests/smoke-ui.js =====
+OK navegação compacta (5 abas), identidade e controle de animações
+OK calendário festivo, Natal, Páscoa, Carnaval e remoção da decoração fora da data
+OK inicio 5478 chars
+OK superliga 3766 chars
+OK copa-reinaldo 6802 chars
+OK simular 2055 chars
+OK participantes 3368 chars
+OK sumulas 702 chars
+OK confrontos 620 chars
+OK estatisticas 7773 chars
+OK historia 5119 chars
+OK grupos 4377 chars
+OK comunicados 303 chars
+OK calendario 3842 chars
+OK resultados 539 chars
+OK mata-mata 5098 chars
+OK podio 1813 chars
+OK sequencias 1766 chars
+OK rivalidades 768 chars
+OK conquistas 1166 chars
+OK temporadas 468 chars
+OK auditoria 1141 chars
+OK notificacoes 1896 chars
+OK compartilhar 3302 chars
+OK atualizacoes 17749 chars
+OK histórico público: 26 versões, acesso na aba Mais e sem ferramentas internas.
+OK central de notificações: pausar, não acumular avisos e reativar sem fila antiga
+OK prévia festiva exibida na aba Início e restrita ao administrador
+OK admin 5483 chars
+OK comparação de dois backups em modo somente leitura
+OK detalhe direto da partida de recorde
+OK interface offline: ativação, status, pendências e entrada por PIN
+OK site público sem entrada de administrador offline
+===== node tests/test-offline-mode.js js/cloud-sync.js =====
+OK: PIN setup, offline edits, access protection, conflict detection, explicit sync, and browser restriction.
+===== node tests/test-recovery-encryption.js =====
+OK: arquivo de recuperação AES-GCM/PBKDF2, sem token legível, restauração correta e senha incorreta rejeitada.
+===== node tests/test-realtime.js =====
+OK: Supabase Realtime join, filtered table updates, apply remote state, periodic fallback, pause lifecycle.
+===== node tests/test-cloud-snapshots.js =====
+OK: admin-only snapshot list, preview, compare-and-swap restore, viewer restriction, and in-band Realtime token refresh.
+===== node tests/test-account-features.js =====
+OK recursos 2.4.0 Beta: perfil/foto, e-mail confirmado, reivindicação com revisão admin, feedback privado, motion desktop, paleta e versões.
+===== node tests/test-account-api.js =====
+OK API simulada: perfil, nome/descrição, foto comprimida, reivindicação, feedback privado, e-mail confirmado e bloqueios de conta comum.
+===== node tests/test-crest-modal.js =====
+OK fichas dos três escudos: imagem, descrição abaixo, história/regras e clique sem navegar pelo cartão.
+===== node tests/security-review.js =====
+OK revisão estática: ações administrativas, RLS principal/snapshots, restauração concorrente, MVP manual pela Administração, ausência de votação pública, chave de cliente, Windows e Android.
+===== node tests/package-consistency.js =====
+OK pacote 2.4.0 Beta: versões, assets Android/Web, projetos nativos, simulador, escudos, pesquisa, súmulas e empacotamento Windows consistentes.
+OK animações, acessibilidade, microinterações e assistentes BAT.
+===== JavaScript syntax =====
+OK todos os arquivos JS passaram em node --check
+OK XML Android: manifesto e cores válidos
+OK bundle Windows: conteúdo interno confere byte a byte com Web e os três escudos rubro-negros novos
+OK sincronização Web/Android
+OK paleta textual: nenhuma cor com matiz verde nos fontes/temas do app; os escudos fornecidos usam a paleta rubro-negra
+OK fingerprint SHA-256 do bundle Windows: af43693acdd7437e23822dccc1c248815a4293e034b01667789164f78eac8266
+OK imagens: três escudos atualizados, favicon, ícone Android, ícone Windows e artes do instalador atualizados
+
+
+===== Integração de imagens enviada pela organização =====
+OK CRF.png integrado em images/escudo-crf.webp e espelhado no Android
+OK SuperLiga.png integrado em images/escudo-superliga.webp e espelhado no Android
+OK Copa Reinaldo.png integrado em images/escudo-copa-reinaldo.webp e espelhado no Android
+OK imagens preservam canal alfa e não possuem fundo retangular
+OK ícone adaptativo Android, ícones legados e ícone Windows atualizados com o escudo CRF
+OK artes bitmap do instalador atualizadas para preto, vermelho, branco e dourado
+OK favicon aponta para o novo escudo CRF
+OK pacote interno Windows reconstruído e fingerprint SHA-256 recalculado
+OK histórico público da 2.4.0 Beta atualizado para registrar as imagens integradas
+
+Bateria após integração: 68 testes de lógica aprovados; testes de interface, offline, recuperação, Realtime, snapshots, fichas dos escudos, contas/perfis, segurança estática e consistência de pacote aprovados.

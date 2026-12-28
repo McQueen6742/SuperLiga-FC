@@ -1,0 +1,12 @@
+CRF 2.1.0 — ATUALIZAÇÃO GRANDE
+
+- Busca: jogadores temporários retirados/excluídos não aparecem como participantes ativos.
+- Metadado “Dados v6 · Administração protegida” apenas para admin na aba Início.
+- Decorações reais são públicas; prévia continua privada ao admin.
+- Encerrar temporada arquiva Copa + tabela/partidas da SuperLiga no Museu e reinicia a SuperLiga na nova edição.
+- Revamp visual: simulador, pódio, mata-mata, estatísticas, história e painel administrativo.
+- Rótulos: Jogador Oficial da CRF / Jogador Temporário da CRF.
+- Título da Início: UNIVERSO CRF.
+- APK: CRF 2.1.0.apk.
+
+A compilação do APK/EXE/instalador deve ser executada nos ambientes nativos.

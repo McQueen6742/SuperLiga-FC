@@ -1,0 +1,32 @@
+SUPERLIGA FC — CRF 1.8.0
+
+PRINCIPAIS ALTERAÇÕES
+- Confirmação antes de sair no Windows, Android (botão Voltar na tela inicial) e aviso padrão do navegador ao fechar a página.
+- Projeto de instalador Windows moderno com arte CRF em Installer/.
+- Prévia de usuário comum dentro do painel da Administração CRF.
+- Criar, retirar e reativar participantes no elenco da SuperLiga. Os seis lugares oficiais da Copa Reinaldo permanecem fixos.
+- Sessões recolhíveis no painel CRF.
+- Removidas comparações dos atletas CRF com atletas profissionais.
+- Virada automática de temporada quando o administrador abre o app após o ano mudar; temporadas incompletas são arquivadas como parciais, sem campeão oficial.
+- Cartão de atleta abre com a pessoa escolhida.
+- Escudos ampliáveis.
+- Participantes em cartões compactos; detalhes no perfil completo.
+- Revisão de proteções administrativas e RLS documentada.
+
+COMPILAR WINDOWS
+1. Instale o SDK .NET 8 e o Microsoft Edge WebView2 Runtime.
+2. Para gerar o EXE, execute WindowsApp/build-windows.bat.
+3. Para gerar o instalador visual, instale Inno Setup 6 e execute Installer/Compilar Instalador.bat.
+
+O ambiente que gerou este pacote não tem o SDK .NET, o Inno Setup nem o Android SDK; por isso, os fontes estão atualizados, mas EXE, instalador executável e APK precisam ser compilados em uma máquina de desenvolvimento compatível.
+
+ELENCO
+A gestão de jogadores afeta o elenco da SuperLiga e preserva o histórico. A Copa Reinaldo continua com seus seis participantes oficiais e formato original.
+
+TEMPORADAS
+A primeira abertura administrativa depois da virada do calendário cria a nova temporada e arquiva a anterior. Se ainda houver partidas pendentes, o registro fica marcado como parcial e conserva os placares confirmados e a lista de pendências.
+
+SEGURANÇA
+Leia REVISAO_SEGURANCA_1.8.0.md. A revisão do código não verifica ao vivo as políticas aplicadas no painel Supabase.
+
+Antes de substituir uma instalação, exporte um backup JSON e atualize Windows, Android e site em conjunto para manter os campos de dados compatíveis.

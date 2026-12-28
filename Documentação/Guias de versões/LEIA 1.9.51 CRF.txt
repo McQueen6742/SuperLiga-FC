@@ -1,0 +1,28 @@
+CRF — CONFEDERAÇÃO REINALDO DE FUTEBOL
+VERSÃO 1.9.51 — ESCUDOS INTERATIVOS E FICHAS INFORMATIVAS
+
+NOVIDADES
+- Ao tocar/clicar nos escudos da CRF, SuperLiga e Copa Reinaldo, abre-se uma visualização ampliada com descrição abaixo da imagem.
+- A ficha da CRF apresenta a origem da Copa Reinaldo, a homenagem ao nome Reinaldo e a evolução do projeto até a criação da SuperLiga e da Confederação.
+- A ficha da SuperLiga apresenta sua natureza de pontos corridos, presença, geração de confrontos, pontuação e escolha manual do melhor jogador pela Administração.
+- A ficha da Copa Reinaldo explica os dois grupos de três, os seis jogos iniciais, o sistema de pontos, a decisão administrativa de empate na classificação, as semifinais cruzadas, as disputas de 5º e 3º lugares e a final.
+- O clique no escudo não ativa o link/cartão que o contém. O texto e as demais áreas dos cartões continuam abrindo as abas correspondentes.
+- O modal funciona por clique/toque, tem botão de fechar, clique fora e tecla Esc; a descrição pode ser rolada em telas pequenas.
+- Arquivos Web sincronizados com os assets Android e o pacote interno do Windows.
+
+PRESERVADO
+- Os seis participantes oficiais e o formato de 11 partidas da Copa Reinaldo.
+- Pontuação oficial, critérios administrados de desempate e resultados já registrados.
+- MVP escolhido manualmente pela Administração; sem votação pública.
+- Simulador recreativo, animações 1.9.5, instaladores e atualização inteligente do pacote Windows.
+- Nenhuma migração SQL, alteração de RLS ou escrita no Supabase foi realizada.
+
+VERSÕES
+- Web: 1.9.51.
+- Android: versionName 1.9.51; versionCode 23.
+- Windows e instalador Inno Setup: 1.9.51.
+
+INSTALAÇÃO
+- Windows: execute Instalar CRF Windows.bat ou Instalar CRF Windows.bat no Windows com SDK .NET 8 e WebView2 Runtime.
+- Android: execute AndroidApp\Gerar APK Windows.bat em ambiente com JDK 17 e Android SDK configurado.
+- O pacote contém código-fonte e scripts. Não inclui EXE/APK/instalador recém-compilados.

@@ -1,0 +1,32 @@
+RELATÓRIO DE TESTES — SUPERLIGA FC / CRF 1.9.0 BETA 2
+Data: 21/12/2026
+
+VALIDAÇÃO AUTOMATIZADA EXECUTADA
+- `node --check js/app.js`: aprovado.
+- `node --check js/logic.js`: aprovado.
+- `node --check js/cloud-sync.js`: aprovado.
+- `node tests/test.js`: 60 testes de lógica aprovados.
+- `node tests/test-offline-mode.js js/cloud-sync.js`: aprovado (PIN, edição offline, proteção de acesso, detecção de conflitos e sincronização explícita).
+- `node tests/test-recovery-encryption.js`: aprovado (AES-GCM/PBKDF2, ausência de token em texto legível, restauração correta e rejeição de senha incorreta).
+- `node tests/smoke-ui.js`: aprovado (rotas/telas, painel, comparação de dois backups, detalhe direto da partida de recorde, administração e recursos offline simulados).
+- `node tests/security-review.js`: aprovado (ações protegidas, RLS principal e de snapshots, política de leitura administrativa e restauração condicional).
+- `node tests/test-realtime.js`: aprovado (conexão WebSocket simulada, inscrição filtrada, recebimento de alteração, tratamento de falha, reconexão e polling de segurança).
+- `node tests/test-cloud-snapshots.js`: aprovado (consulta administrativa, obtenção da versão, restauração compare-and-swap, restrição a não administradores e atualização de token Realtime após renovação de sessão).
+
+RESULTADOS
+- 60 testes de lógica passaram.
+- 6 suítes complementares passaram.
+- Nenhuma falha nas suítes automatizadas executadas nesta rodada.
+
+LIMITES DA VALIDAÇÃO
+- Não foi possível compilar APK: o ambiente não contém Android SDK configurado nem o JAR do Gradle Wrapper.
+- Não foi possível compilar EXE/instalador: SDK .NET e Inno Setup não estão disponíveis.
+- Não houve teste real em Android WebView, navegador gráfico, dois aparelhos simultâneos ou Windows instalado.
+- Não houve conexão ao Supabase do usuário, execução do SQL, validação das políticas ativas ou deploy do site.
+- Realtime e snapshots foram testados com serviços simulados. A ativação real exige executar `supabase/superliga_setup.sql` em uma janela segura de manutenção e conferir Database > Publications.
+- Os snapshots começam a ser criados somente depois de o trigger ser instalado. O histórico anterior não é reconstruído retroativamente.
+- Os testes de interface são smoke tests com DOM simulado; não equivalem a teste de usabilidade de ponta a ponta.
+
+STATUS
+Aprovados: 60 testes de lógica + 6 suítes complementares.
+Pendências e limitações estão documentadas em `REVAMP_1.9.0_COMPLETO.md`.

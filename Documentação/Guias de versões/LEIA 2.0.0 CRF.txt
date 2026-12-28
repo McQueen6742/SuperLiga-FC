@@ -1,0 +1,17 @@
+CRF — CONFEDERAÇÃO REINALDO DE FUTEBOL
+VERSÃO 2.0.0 — REVAMP GERAL
+
+Novidades principais:
+- Palavra e Inspiração muda sempre que a aba Início é aberta novamente.
+- A frase dos cartões também é renovada sempre que se reabre o estúdio de compartilhamento.
+- Cartões na identidade verde-floresta, lima e dourado, em formatos vertical e horizontal.
+- História da CRF atualizada exatamente conforme o texto aprovado pelo usuário.
+- Decorações comemorativas com visuais próprios por data e prévia na aba Início, apenas para a Administração.
+- Painéis administrativos guardam as seções abertas ou recolhidas entre sessões neste aparelho.
+- Pênaltis e Controle de Tempo recolhíveis; súmula x1 sem assistências novas e com laterais/escanteios.
+- Partidas publicadas da SuperLiga podem ser excluídas pela Administração, com confirmação e auditoria.
+- Pesquisa geral normaliza aspas, pontuação e acentos e tolera pequenos erros de digitação.
+- Gerador de mata-mata redesenhado, sem alterar os seis participantes nem o formato oficial.
+- Arquivo APK de distribuição recebe o nome “CRF (versão mais recente).apk”.
+
+O pacote contém projetos Web, Android e Windows. APK, EXE e instalador precisam ser compilados nos ambientes apropriados. Nenhum banco de dados remoto, política RLS ou publicação do site foi alterado nesta preparação.

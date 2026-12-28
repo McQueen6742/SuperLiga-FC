@@ -1,0 +1,30 @@
+CRF 2.3.0 — CORREÇÃO DE FOTOS E REVAMP DE ANIMAÇÕES
+====================================================
+
+CORREÇÃO DO ERRO DE FOTO
+- O erro crf_profiles_avatar_path_owner podia ocorrer porque um UPSERT sem avatar_key
+  gerava uma nova chave padrão durante atualização e deixava avatar_path apontando
+  para a pasta anterior.
+- O aplicativo agora usa PATCH para perfil existente e para salvar a foto.
+- A chave avatar_key é preservada e protegida por gatilho no banco.
+- A restrição CHECK original foi mantida; não foi removida nem enfraquecida.
+
+REVAMP DE ANIMAÇÕES
+- Movimento suave, uniforme e mais curto em desktop e celular.
+- Sem blur pesado, entradas laterais exageradas ou pulsos contínuos no avatar.
+- Hover sutil no computador e retorno de toque no celular.
+- Sombra em camadas aplicada a todos os escudos.
+- Respeita prefers-reduced-motion e opção Animations Off.
+
+SUPABASE
+- Migração: supabase/crf_2.3.0_avatar_upload_fix.sql
+- No projeto conectado, a migração foi aplicada diretamente como
+  crf_avatar_key_immutability_hotfix e verificada.
+- Nenhuma linha existente de perfil foi apagada; a avatar_key atual foi mantida.
+
+ANDROID
+- versionName: 2.3.0
+- versionCode: 28
+- Saída: CRF 2.3.0.apk
+
+Limitação: esta sessão não compilou APK ou EXE nem fez instalação física.

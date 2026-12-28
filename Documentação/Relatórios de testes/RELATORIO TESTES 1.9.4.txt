@@ -1,0 +1,22 @@
+CRF 1.9.4 — RELATÓRIO DE TESTES
+Data da execução: 22/12/2026
+
+RESULTADOS AUTOMATIZADOS
+[APROVADO] Suíte de lógica: 66 testes, incluindo regras da Copa, fases, histórico, backups, SuperLiga, exclusão/restauração de jogadores e simulador estatístico (incluindo possibilidade de zebra).
+[APROVADO] Modo offline: ativação por PIN, alterações locais, proteção de acesso, detecção de conflito e sincronização explícita (ambiente simulado).
+[APROVADO] Recuperação criptografada: AES-GCM/PBKDF2, ausência de token legível, restauração correta e rejeição de senha incorreta.
+[APROVADO] Smoke test de interface: navegação compacta, controle de animações, páginas principais, calendário festivo, prévia administrativa, notificações e telas de administração. É um teste automatizado de estrutura/fluxo, não uma inspeção visual manual em dispositivo.
+[APROVADO] Supabase Realtime: entrada, atualização filtrada, aplicação de estado remoto e ciclo de pausa/retomada (simulado).
+[APROVADO] Snapshots em nuvem: listagem administrativa, prévia, restauração com controle de concorrência, restrição de visualizador e atualização de token (simulado).
+[APROVADO] Revisão estática de segurança: ações administrativas, políticas verificadas pelo teste, restauração concorrente, MVP manual pela Administração, ausência de votação pública e revisão dos projetos Windows/Android.
+[APROVADO] Consistência do pacote: versão 1.9.4, recursos Web sincronizados com Android, projetos nativos, escudos, simulador e ZIP interno do Windows.
+[APROVADO] Sintaxe: node --check em js/app.js, js/logic.js e js/cloud-sync.js.
+
+LIMITES DA VALIDAÇÃO
+- Não foi realizada compilação real de APK, EXE ou instalador nesta execução.
+- Não foi feito teste manual em Windows físico ou aparelho Android físico.
+- O smoke test automatiza estrutura e fluxos da interface; não substitui inspeção visual de pixels em diferentes resoluções.
+- O GitHub Pages não foi publicado/atualizado nesta entrega.
+- Nenhuma migração SQL, credencial ou política do banco Supabase foi alterada.
+
+Conclusão: os testes automatizados listados acima passaram no pacote-fonte 1.9.4. Os limites acima permanecem pendentes de validação fora deste ambiente.

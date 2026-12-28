@@ -1,0 +1,196 @@
+using System;
+using System.Drawing;
+using System.IO;
+using System.IO.Compression;
+using System.Reflection;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
+
+namespace SuperLigaFC.WindowsApp;
+
+internal static class Program
+{
+    [STAThread]
+    private static void Main()
+    {
+        ApplicationConfiguration.Initialize();
+        Application.Run(new MainForm());
+    }
+}
+
+internal sealed class MainForm : Form
+{
+    private readonly WebView2 browser = new() { Dock = DockStyle.Fill };
+    private bool initialized;
+    private bool allowClose;
+
+    public MainForm()
+    {
+        Text = "CRF — Confederação Reinaldo de Futebol";
+        StartPosition = FormStartPosition.CenterScreen;
+        MinimumSize = new Size(980, 680);
+        Size = new Size(1440, 920);
+        BackColor = Color.FromArgb(9, 9, 13);
+        Icon = LoadApplicationIcon();
+        Controls.Add(browser);
+        Shown += async (_, _) => await InitializeBrowserAsync();
+        FormClosing += ConfirmClose;
+    }
+
+    private static Icon LoadApplicationIcon()
+    {
+        try
+        {
+            using Stream? stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("SuperLigaFC.Assets.superliga.ico");
+            return stream is not null ? new Icon(stream) : SystemIcons.Application;
+        }
+        catch { return SystemIcons.Application; }
+    }
+
+    private async Task InitializeBrowserAsync()
+    {
+        if (initialized) return;
+        initialized = true;
+
+        try
+        {
+            string appRoot = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "CSL", "SuperLigaFC");
+            string siteRoot = Path.Combine(appRoot, "wwwroot");
+            string profileRoot = Path.Combine(appRoot, "WebView2Profile");
+            Directory.CreateDirectory(appRoot);
+            ExtractSiteBundle(siteRoot);
+
+            var environment = await CoreWebView2Environment.CreateAsync(null, profileRoot);
+            await browser.EnsureCoreWebView2Async(environment);
+            await browser.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(
+                "window.CSLNativeApp = Object.freeze({ platform: 'windows', isNativeApp: true });");
+            browser.CoreWebView2.NavigationStarting += (_, e) =>
+            {
+                if (!Uri.TryCreate(e.Uri, UriKind.Absolute, out var target) ||
+                    !string.Equals(target.Host, "superliga.local", StringComparison.OrdinalIgnoreCase))
+                {
+                    e.Cancel = true;
+                }
+            };
+
+            browser.CoreWebView2.Settings.AreDevToolsEnabled = false;
+            browser.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
+            browser.CoreWebView2.Settings.IsStatusBarEnabled = false;
+            browser.CoreWebView2.Settings.IsZoomControlEnabled = true;
+
+            browser.CoreWebView2.SetVirtualHostNameToFolderMapping(
+                "superliga.local", siteRoot, CoreWebView2HostResourceAccessKind.Allow);
+
+            browser.CoreWebView2.DownloadStarting += (_, e) =>
+            {
+                try
+                {
+                    using var dialog = new SaveFileDialog
+                    {
+                        Title = "Salvar backup da CRF",
+                        FileName = string.IsNullOrWhiteSpace(Path.GetFileName(e.ResultFilePath))
+                            ? "superliga-fc-backup.json"
+                            : Path.GetFileName(e.ResultFilePath),
+                        Filter = "Arquivo de backup JSON (*.json)|*.json|Todos os arquivos (*.*)|*.*",
+                        AddExtension = true,
+                        DefaultExt = "json"
+                    };
+                    if (dialog.ShowDialog(this) == DialogResult.OK)
+                    {
+                        e.ResultFilePath = dialog.FileName;
+                    }
+                    else
+                    {
+                        e.Cancel = true;
+                    }
+                }
+                catch { e.Cancel = true; }
+            };
+
+            browser.Source = new Uri("https://superliga.local/index.html");
+        }
+        catch (Exception ex)
+        {
+            string message = "Não foi possível iniciar a interface da CRF.\n\n" + ex.Message +
+                "\n\nVerifique se o Microsoft Edge WebView2 Runtime está instalado.\n" +
+                "Página oficial: https://developer.microsoft.com/microsoft-edge/webview2/";
+            MessageBox.Show(this, message, "CRF — Inicialização", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            allowClose = true;
+            Close();
+        }
+    }
+
+    private void ConfirmClose(object? sender, FormClosingEventArgs e)
+    {
+        if (allowClose) return;
+        using var dialog = new ExitConfirmDialog();
+        if (dialog.ShowDialog(this) != DialogResult.Yes)
+        {
+            e.Cancel = true;
+            return;
+        }
+        allowClose = true;
+    }
+
+    private static void ExtractSiteBundle(string destination)
+    {
+        Directory.CreateDirectory(destination);
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream bundle = assembly.GetManifestResourceStream("SuperLigaFC.Assets.site.bundle.zip")
+            ?? throw new InvalidOperationException("Pacote interno do site não encontrado.");
+        using var archive = new ZipArchive(bundle, ZipArchiveMode.Read);
+
+        string root = Path.GetFullPath(destination) + Path.DirectorySeparatorChar;
+        foreach (var entry in archive.Entries)
+        {
+            if (string.IsNullOrWhiteSpace(entry.Name)) continue;
+            string target = Path.GetFullPath(Path.Combine(destination, entry.FullName.Replace('/', Path.DirectorySeparatorChar)));
+            if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("O pacote do site contém um caminho inválido.");
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            using var input = entry.Open();
+            using var output = File.Create(target);
+            input.CopyTo(output);
+        }
+    }
+}
+
+
+internal sealed class ExitConfirmDialog : Form
+{
+    public ExitConfirmDialog()
+    {
+        Text = "Sair da conta CRF";
+        FormBorderStyle = FormBorderStyle.FixedDialog;
+        StartPosition = FormStartPosition.CenterParent;
+        ClientSize = new Size(500, 265);
+        MaximizeBox = false;
+        MinimizeBox = false;
+        ShowInTaskbar = false;
+        BackColor = Color.FromArgb(9, 9, 13);
+        ForeColor = Color.White;
+        Font = new Font("Segoe UI", 10F);
+
+        var accent = new Panel { Dock = DockStyle.Top, Height = 6, BackColor = Color.FromArgb(233, 189, 119) };
+        Controls.Add(accent);
+        var seal = new Label { Text = "CRF", ForeColor = Color.FromArgb(233, 189, 119), Font = new Font("Segoe UI", 22F, FontStyle.Bold), AutoSize = true, Location = new Point(28, 30) };
+        Controls.Add(seal);
+        var heading = new Label { Text = "Deseja mesmo fechar o aplicativo?", ForeColor = Color.White, Font = new Font("Segoe UI", 16F, FontStyle.Bold), AutoSize = true, Location = new Point(30, 91) };
+        Controls.Add(heading);
+        var detail = new Label { Text = "Sua sessão e os resultados salvos serão preservados.\nVocê poderá voltar quando quiser.", ForeColor = Color.FromArgb(190, 190, 191), Font = new Font("Segoe UI", 9.5F), AutoSize = true, Location = new Point(32, 135) };
+        Controls.Add(detail);
+
+        var stay = new Button { Text = "Continuar no aplicativo", DialogResult = DialogResult.Cancel, FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(28, 10, 16), ForeColor = Color.White, Size = new Size(190, 42), Location = new Point(30, 198), Cursor = Cursors.Hand };
+        stay.FlatAppearance.BorderColor = Color.FromArgb(193, 26, 43);
+        Controls.Add(stay);
+        var close = new Button { Text = "Fechar aplicativo", DialogResult = DialogResult.Yes, FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(233, 189, 119), ForeColor = Color.FromArgb(9, 9, 13), Font = new Font("Segoe UI", 9.5F, FontStyle.Bold), Size = new Size(170, 42), Location = new Point(288, 198), Cursor = Cursors.Hand };
+        close.FlatAppearance.BorderSize = 0;
+        Controls.Add(close);
+        AcceptButton = stay;
+        CancelButton = stay;
+    }
+}

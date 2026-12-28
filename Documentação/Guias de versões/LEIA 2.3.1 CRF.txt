@@ -1,0 +1,19 @@
+CRF 2.3.1 — AJUSTE DA FOTO NA FICHA DO JOGADOR
+================================================
+
+- A foto vinculada ao perfil agora aparece em um quadro compacto na ficha pública.
+- Computador: avatar de 88 x 88 pixels.
+- Celular (telas de até 720 px): avatar de 68 x 68 pixels.
+- Imagem recortada proporcionalmente com object-fit: cover e foco central.
+- O tamanho do upload e a imagem armazenada não foram alterados.
+
+A correção de envio de foto da versão 2.3.0 continua incluída:
+- Atualização de perfil usa PATCH.
+- avatar_key permanece imutável no Supabase.
+
+Android:
+- versionName: 2.3.1
+- versionCode: 29
+- Saída: CRF 2.3.1.apk
+
+Esta é uma atualização pequena sobre a CRF 2.3.0.

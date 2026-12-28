@@ -1,0 +1,63 @@
+Estado inicial
+  ok  6 participantes, 11 partidas, grupos corretos
+  ok  ranking inicial preservado (1,2,3,4,5,7)
+  ok  tabelas zeradas, nada classificado, pódio indefinido
+Fase de grupos
+  ok  rascunho não altera a classificação
+  ok  vitória, empate e derrota somam corretamente
+  ok  corrigir resultado recalcula sem duplicar
+  ok  confirmar o mesmo resultado duas vezes não duplica nem gera histórico
+  ok  remover resultado oficial desfaz estatísticas
+  ok  validações de placar
+  ok  empate em pontos com grupo encerrado exige decisão da organização
+  ok  decisão de desempate é invalidada se o resultado mudar
+  ok  empate parcial de 2 jogadores é detectado
+Mata-mata
+  ok  chaveamento é preenchido ao encerrar os grupos
+  ok  não preenche confrontos antes do fim do grupo
+  ok  não confirma partida eliminatória sem participantes definidos
+  ok  semifinais definem finalistas e disputa de 3º
+  ok  eliminatória empatada exige vencedor informado; pênaltis ficam separados
+  ok  vencedor não é derivado dos pênaltis quando há vencedor informado diferente
+  ok  corrigir grupo que muda participantes invalida mata-mata dependente
+  ok  pódio completo e fim da competição
+  ok  próximas partidas e últimos resultados
+Rascunhos, histórico e migração
+  ok  rascunhos não confirmados ficam fora da classificação
+  ok  campos antigos de data, hora e situação são ignorados ao importar
+  ok  histórico registra confirmação, correção e remoção
+Cronômetros por partida
+  ok  cada partida começa com cronômetro independente de 10 minutos
+  ok  ajustar duração valida minutos e segundos e reinicia o relógio
+  ok  iniciar, pausar e zerar funcionam sem afetar outro cronômetro
+  ok  cronômetro encerra em zero e exige zerar antes de iniciar novamente
+  ok  cronômetro em andamento continua contando após exportar e importar backup
+Backup
+  ok  exportar e importar preserva tudo
+  ok  importação rejeita arquivos inválidos ou que alteram os grupos
+
+Expansão CSL 1.4.0
+  ok  empate na fase de grupos pode ter disputa de pênaltis sem alterar os pontos do grupo
+  ok  súmula salva assistências, cartões, melhor jogador e W.O. com validação
+  ok  destaque da rodada exige jogo oficial e pode ser removido
+  ok  comunicados são publicados, limitados e removidos
+  ok  confronto direto apresenta retrospecto e placares na ordem dos participantes
+  ok  temporada só entra no Museu após todas as partidas válidas e o arquivo fica íntegro
+  ok  migração de backup antigo cria estruturas novas sem perder os resultados
+
+Total: 38 testes passaram
+Verificação estática: node --check js/logic.js — OK
+Verificação estática: node --check js/app.js — OK
+Verificação de interface: node tests/smoke-ui.js — OK
+OK inicio 7836 chars
+OK participantes 3523 chars
+OK sumulas 642 chars
+OK confrontos 620 chars
+OK estatisticas 7728 chars
+OK historia 4173 chars
+OK comunicados 293 chars
+OK calendario 3833 chars
+OK resultados 539 chars
+OK mata-mata 3059 chars
+OK podio 1755 chars
+OK admin 9845 chars

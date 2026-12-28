@@ -1,0 +1,20 @@
+CRF — CONFEDERAÇÃO REINALDO DE FUTEBOL
+VERSÃO 1.9.2 — CORREÇÃO DE IMAGENS E PRÉVIA FESTIVA
+
+O QUE FOI CORRIGIDO
+- Escudo da CRF permanece no cabeçalho em todas as telas.
+- Escudos da SuperLiga e da Copa Reinaldo aparecem nos cartões do Início e nos cabeçalhos das respectivas competições.
+- Imagens seguem nos diretórios Web e Android e são conferidas pelo teste de consistência.
+- A prévia das decorações comemorativas fica dentro do painel da Administração CRF e não é exibida para contas comuns.
+- A prévia de teste não altera o calendário real nem publica a decoração para os participantes.
+
+PARA TESTAR A DECORAÇÃO
+1. Entre com a conta de administrador.
+2. Abra o Painel da CRF.
+3. Expanda “Prévia das datas comemorativas”.
+4. Escolha a data e clique em “Mostrar prévia”.
+5. Use “Limpar prévia” para voltar ao painel normal.
+
+A prévia é temporária e existe apenas durante a sessão administrativa.
+
+A versão mantém os dados, regras e participantes oficiais. Nenhuma alteração foi feita no banco de dados Supabase nesta preparação.

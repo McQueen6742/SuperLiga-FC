@@ -1,0 +1,9 @@
+SUPERLIGA FC / CSL — RELATÓRIO DE TESTES 1.4.1
+
+- 38 testes da lógica da competição passaram (suíte existente).
+- Teste de integração do modo offline: login online de administrador simulado, ativação do PIN local, rejeição de PIN incorreto, desbloqueio offline e persistência de alterações pendentes.
+- Teste de interface: tela de ativação, estado de PIN cadastrado, aviso de alterações pendentes e entrada por PIN.
+- Verificação de sintaxe JavaScript com node --check nos scripts do app.
+- Revisão do atalho: Instalar CRF Windows.bat aponta ao EXE local depois de compilar; não aponta para index.html.
+
+Limites da validação: não foi possível executar a compilação Windows (.NET/WebView2) ou Android (Gradle/SDK Android) neste ambiente. APK e EXE finais não estão incluídos. Também não foi feito teste físico em aparelho.

@@ -1,0 +1,17 @@
+SUPERLIGA FC — PACOTE ANDROID 1.4.0
+
+Este pacote já inclui a URL do projeto CSL e a chave Publishable correspondente à versão Windows que conectou à nuvem. Não precisa importar arquivo nem abrir seletor de configuração.
+
+1. O JDK 17 e o Android SDK Platform 36 já devem estar instalados no notebook. Não reinstale esses componentes.
+2. Abra AndroidApp e execute Gerar APK Windows.bat.
+3. O gerador verifica a configuração, copia os arquivos do site para o APK e confere a URL/chave dentro do APK final.
+4. O APK fica em AndroidApp\app\build\outputs\apk\debug\app-debug.apk.
+5. Instale por cima da versão anterior, sem desinstalar primeiro, para preservar dados locais.
+
+Ao abrir a área de sincronização, antes do login deve aparecer:
+“Supabase acessível · chave Publishable aceita · aguardando login CSL neste aparelho”.
+
+Se aparecer “O Supabase rejeitou a chave Publishable incluída neste APK”, pare antes de digitar a senha: essa mensagem indica problema na chave/configuração empacotada. Se a chave for aceita e o login falhar, então o diagnóstico será da conta CSL.
+
+Otimizações mantidas: cronômetro atualizado 1 vez por segundo, pausa de consultas em segundo plano e intervalo de sincronização de 5 segundos.
+Versão: 1.4.0 (versionCode 7); Android mínimo 7.0 (API 24).

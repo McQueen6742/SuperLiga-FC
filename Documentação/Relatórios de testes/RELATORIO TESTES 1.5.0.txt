@@ -1,0 +1,22 @@
+RELATÓRIO DE TESTES — SUPERLIGA FC 1.5.0
+
+1. Lógica: 45 testes aprovados.
+   Inclui regras de classificação, mata-mata, cronômetros, backup/migração,
+   auditoria, gerador oficial, sequência, prêmios disciplinares e temporadas.
+
+2. Interface: teste de fumaça aprovado.
+   Verificadas páginas principais e novas: Sequências, Rivalidades,
+   Conquistas, Temporadas, Auditoria, Notificações e Compartilhar.
+   Verificado o painel administrativo, as animações e o modo offline.
+
+3. Sincronização/offline: teste isolado aprovado.
+   Verificados PIN offline, preservação de alterações locais, proteção de conta,
+   identificação de conflito, sincronização explícita e restrição ao app nativo.
+
+4. Sintaxe: `node --check` aprovado para app.js, logic.js e cloud-sync.js.
+
+5. Limite desta validação:
+   Não foi feita compilação nativa do EXE ou APK neste ambiente: .NET SDK e
+   Gradle não estavam instalados. Também não foi feito teste físico em aparelho.
+   Portanto, os testes acima comprovam os módulos web/lógica e o fluxo de sync
+   simulado, não uma certificação dos instaladores finais.

@@ -1,0 +1,45 @@
+SUPERLIGA FC — CSL | VERSÃO 1.4.1 — MODO OFFLINE CSL
+
+SITE
+- O conteúdo do site está na raiz deste pacote: index.html, css/, js/ e images/.
+- Para publicar no GitHub Pages, envie esses quatro itens para a raiz do repositório e confirme em Commit changes.
+- O endereço publicado continua o mesmo. Depois da publicação, atualize o navegador com Ctrl + F5.
+
+RECURSOS NOVOS
+- Disputa de pênaltis opcional quando o placar termina empatado, inclusive na fase de grupos.
+- Súmulas com assistências, cartões, melhor jogador, W.O. e observações.
+- Destaque da rodada, retrospecto de confrontos e perfis estatísticos.
+- Artilharia, assistências, melhor defesa e aproveitamento histórico.
+- Hall da Fama, Livro de Recordes, Museu, galeria de troféus e cerimônia.
+- Central de Comunicados da CSL.
+
+REGRAS IMPORTANTES
+- Na fase de grupos, o empate continua valendo 1 ponto para cada participante, mesmo com pênaltis registrados.
+- O W.O. precisa ser registrado após confirmar o placar oficial. A CSL informa o placar manualmente; não há placar automático imposto pelo aplicativo.
+- O Museu só recebe a temporada quando todas as 11 partidas estiverem confirmadas e sem resultados dependentes pendentes de reconfirmação.
+
+DADOS E SINCRONIZAÇÃO
+- A atualização migra dados locais e backups anteriores automaticamente.
+- Não exige SQL novo no Supabase.
+- Atualize todos os aparelhos para 1.4.0 antes de registrar dados novos; aplicativos antigos podem descartar campos que não reconhecem ao sincronizar.
+- Preserve backups antes de trocar a versão.
+
+VERSÕES
+- Site: 1.4.0.
+- Android: 1.4.0 (versionCode 7), projeto-fonte pronto para compilar.
+- Windows: 1.4.0, projeto-fonte pronto para compilar.
+- Este pacote inclui os projetos-fonte Windows e Android; não inclui APK ou EXE já compilado.
+
+Consulte README.md e ATUALIZACAO_1.4.0_EXPANSAO_CSL.md para instruções completas.
+
+
+MODO OFFLINE 1.4.1
+- Consulte MODO_OFFLINE_1.4.1.md para ativar o PIN local, trabalhar offline e sincronizar depois.
+- O PIN deve ser ativado separadamente em cada aplicativo nativo, enquanto a conta administradora está conectada.
+- O site público não oferece administração offline.
+- Instalar CRF Windows.bat compila o EXE e cria atalho para o aplicativo local, nunca para index.html.
+
+
+WINDOWS
+- Execute Instalar CRF Windows.bat na pasta extraida. Ele compila a interface local e substitui o atalho da Area de Trabalho para apontar ao EXE, nao ao navegador ou GitHub Pages.
+- A primeira compilacao requer internet para baixar dependencias NuGet, SDK .NET 8 e WebView2 Runtime.

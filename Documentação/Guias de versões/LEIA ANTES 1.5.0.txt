@@ -1,0 +1,18 @@
+SUPERLIGA FC — CSL | VERSÃO 1.5.0
+
+REVAMP COMPLETO
+
+1) SITE
+Use o conteúdo do pacote `SuperLiga_FC_CSL_SITE_1.5.0_REVAMP_COMPLETO.zip` para atualizar a raiz do repositório GitHub Pages, mantendo o mesmo `js/sync-config.js`.
+
+2) WINDOWS E ANDROID
+O pacote completo contém os projetos-fonte Windows e Android já com os arquivos web internos atualizados. Ele NÃO contém um EXE ou APK novo já compilado.
+
+3) DADOS
+A versão preserva a chave local de armazenamento e migra dados antigos ao abrir. Mesmo assim, antes de trocar a instalação, faça um backup JSON em Administração CSL > Backup manual.
+
+4) TESTES
+45 testes de lógica, teste de interface e teste isolado de sincronização/offline foram aprovados. Confira `RELATORIO TESTES 1.5.0.txt` e `REVAMP_1.5.0_COMPLETO.md`.
+
+5) IMPORTANTE
+Não publique chaves secretas ou credenciais de administrador. O arquivo de configuração Supabase do projeto foi preservado.

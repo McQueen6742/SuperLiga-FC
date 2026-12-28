@@ -1,0 +1,18 @@
+CRF — CONFEDERAÇÃO REINALDO DE FUTEBOL
+VERSÃO 2.6.0 · ESTÁVEL
+
+DESTAQUES
+- Simulador de 90 minutos com ranking, forma do dia e dinâmica de segundo tempo. Placares acima de seis gols são possíveis; não há teto artificial.
+- Probabilidades pré-jogo e relatório com placar no intervalo, xG, posse, finalizações, chances, escanteios, faltas, cartões, defesas, impedimentos, bolas na trave e linha do tempo.
+- Estatísticas da Copa Reinaldo e SuperLiga em uma página combinada, sem alterar as tabelas oficiais independentes.
+- Jogador mais anjinho: ranking histórico de menor total de cartões amarelos e vermelhos.
+- Galeria de conquistas: Menos cartões vermelhos.
+- Administração em seção própria na aba Mais.
+- Ver como usuário conserva a aba atual e retorna à mesma tela administrativa.
+
+COMPILAÇÃO
+- Android: versionName 2.6.0, versionCode 34. Execute AndroidApp\Gerar APK Windows.bat no Windows com JDK 17 e Android SDK Platform 36 / Build Tools 36.0.0.
+- Windows: requer .NET SDK 8 e Microsoft Edge WebView2 Runtime. Execute WindowsApp\build-windows.bat ou Instalar CRF Windows.bat.
+- Instalador: após compilar o EXE, use Installer\Compilar Instalador.bat com Inno Setup 6.
+
+O ZIP contém projetos-fonte e scripts. APK, EXE e instalador precisam ser compilados em seus ambientes nativos. Esta preparação não publica automaticamente no GitHub Pages nem modifica o Supabase.

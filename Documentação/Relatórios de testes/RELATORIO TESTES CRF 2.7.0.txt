@@ -1,0 +1,21 @@
+CRF 2.7.0 — RELATÓRIO DE VERIFICAÇÃO
+
+Resultado: TODOS OS TESTES EXECUTADOS PASSARAM.
+
+A cobertura inclui:
+- 71 testes da lógica central e das regras da Copa Reinaldo/SuperLiga.
+- Smoke test da interface, com navegação, Central da Partida atual e arquivada, Museu na História das competições, filtros, SuperLiga e diagnóstico administrativo.
+- Preservação e restauração de súmulas estendidas em backup, incluindo compatibilidade com arquivo legado sem os campos novos.
+- Modo offline, criptografia de recuperação, Supabase Realtime, snapshots, contas, modal de escudos e revisão estática de segurança.
+- Verificação de consistência entre Web, pacote Android, bundle Windows, versões e fingerprint SHA-256.
+
+Otimização das três imagens de escudo:
+- PNGs originais: 4.189.747 bytes no total.
+- WebP runtime: 748.178 bytes no total.
+- Redução: 82.1% (aproximadamente 3,44 MB economizados).
+- Transparência preservada; originais mantidos em DesignSource/Escudos Originais.
+
+Bundle Web embutido no Windows: 911,712 bytes.
+Versionamento: 2.7.0 estável; Android versionCode 35.
+
+Limitações de compilação: APK, EXE e instalador nativos não foram compilados neste ambiente. O pacote contém os projetos-fonte e scripts correspondentes; é necessário compilar em um ambiente com Android SDK/Gradle ou Windows/.NET/Inno Setup. Não houve publicação no GitHub Pages nem alteração no Supabase.

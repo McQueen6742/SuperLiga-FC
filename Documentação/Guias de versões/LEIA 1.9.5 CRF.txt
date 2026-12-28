@@ -1,0 +1,27 @@
+CRF — CONFEDERAÇÃO REINALDO DE FUTEBOL
+VERSÃO 1.9.5 — REVAMP DE ANIMAÇÕES E INSTALAÇÃO
+
+NOVIDADES
+- Novo sistema de animações Signature: entradas de tela em camadas, revelação escalonada, efeitos de foco, microinterações e ondas de toque.
+- Animações próprias para cartões, estatísticas, escudos, navegação, carregamento, avisos, modais, relógio e painéis administrativos.
+- Efeitos simplificados em telas pequenas para preservar a fluidez.
+- Preferência interna para desligar animações e suporte a prefers-reduced-motion.
+- Assistentes BAT redesenhados: cabeçalho CRF, etapas numeradas, mensagens de sucesso/erro e orientações claras.
+
+INSTALAÇÃO WINDOWS
+- Execute Instalar CRF Windows.bat para compilar e criar o atalho CRF na Área de Trabalho.
+- Execute Instalar CRF Windows.bat para apenas gerar o executável.
+- Para o instalador tradicional, use Installer\Compilar Instalador.bat (requer Inno Setup 6).
+- Requisitos: Windows 64 bits, SDK .NET 8 e Microsoft Edge WebView2 Runtime.
+
+ANDROID
+- Execute AndroidApp\Gerar APK Windows.bat em um Windows preparado com JDK 17 e Android SDK configurado.
+- versionName 1.9.5; versionCode 22.
+
+PRESERVADO
+- Copa Reinaldo com os mesmos seis participantes e formato oficial.
+- MVP escolhido manualmente pela Administração; sem votação pública.
+- Simulador, arquivos, backups, modo offline, sincronização, calendário festivo e escudos oficiais.
+- Nenhuma migração ou alteração foi aplicada ao banco Supabase nesta versão.
+
+O pacote contém projetos-fonte e scripts. APK, EXE e instalador precisam ser compilados no ambiente Windows apropriado. O GitHub Pages não é publicado automaticamente por estes BATs.

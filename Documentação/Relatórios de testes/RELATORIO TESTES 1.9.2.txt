@@ -1,0 +1,21 @@
+CRF — RELATÓRIO DE TESTES 1.9.2
+RESULTADO: TODAS AS ROTINAS AUTOMATIZADAS EXECUTADAS PASSARAM.
+
+1. Regras e estado: 65 testes passaram (Copa Reinaldo, SuperLiga, súmulas, cronômetros, temporadas, backup, simulador e exclusão/restauração de jogador).
+2. Sintaxe: node --check passou para app.js, logic.js e cloud-sync.js.
+3. Modo offline: aprovado (PIN, edição offline, controle de acesso, conflitos e sincronização explícita).
+4. Recuperação criptografada: aprovado (AES-GCM/PBKDF2, token não legível, restauração e rejeição de senha incorreta).
+5. Interface: aprovado (rotas, escudos nas posições corretas, navegação, central de notificações, administração e simulador).
+6. Decoração festiva: aprovado calendário real, Natal, Páscoa e Carnaval; prévia de Natal exibida e removida dentro da Administração CRF.
+7. Restrição administrativa: aprovado; prévia não aparece para conta comum e a ação é bloqueada fora do painel administrativo.
+8. Supabase Realtime: aprovado em simulação (entrada, alterações filtradas, aplicação remota e fallback por polling).
+9. Snapshots remotos: aprovado em simulação (criação, listagem, prévia e restauração condicional).
+10. Segurança estática: aprovado (ações administrativas protegidas, MVP manual pela Administração, ausência de votação pública de MVP).
+11. Consistência do pacote: aprovado (versões Web/Android/Windows, arquivos Web espelhados para Android, três escudos e bundle interno do Windows).
+
+LIMITES DA VALIDAÇÃO
+- Testes de interface executados em ambiente simulado, não em telefone ou computador físico.
+- APK, EXE e instalador não foram compilados nesta preparação; o ZIP contém os projetos e scripts de compilação.
+- A prévia festiva é temporária e não altera a data do aparelho nem o calendário real.
+- Nenhuma alteração foi aplicada ao banco de dados Supabase real.
+- O repositório GitHub ainda não foi atualizado: sua árvore atual é a antiga versão somente Web, não a base completa Windows/Android desta entrega.

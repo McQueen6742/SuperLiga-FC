@@ -1,0 +1,41 @@
+AUDITORIA SUPABASE — CRF 2.8.0
+Data: 28/12/2026
+Projeto: SuperLiga FC (myujsclnwkkkiodttyun)
+
+PLANO E CUSTOS
+- Organização identificada no plano Free.
+- Projeto ativo/saudável, região sa-east-1.
+- Nenhum branch de desenvolvimento e nenhuma Edge Function criada. A publicação `supabase_realtime` contém apenas `public.superliga_state` para sincronização da temporada.
+- Um bucket de Storage (crf-avatars), com 1 objeto e aproximadamente 57 KB no momento da auditoria.
+- Extensões instaladas: pg_stat_statements, pgcrypto, plpgsql, supabase_vault e uuid-ossp.
+- As funções usadas pela CRF são Auth, Database, Storage e RLS. Não foi identificado uso de Edge Functions ou branches cobrados.
+- A integração disponível não fornece faturas nem medidor financeiro detalhado; portanto, o plano Free foi confirmado, mas não é possível afirmar o valor de uma fatura ou consumo em tempo real.
+
+ESTADO E SEGURANÇA
+- Todas as seis tabelas do schema public têm RLS ativado.
+- A tabela superliga_admins permanece sem policy para clientes: isso bloqueia acesso direto e é intencional; a função is_superliga_admin consulta a lista no servidor.
+- A tabela crf_player_chat tem políticas que permitem SELECT apenas a identidades aprovadas e INSERT apenas no player_id aprovado da própria conta.
+- A função get_crf_public_player_profiles disponibiliza somente player_id, nome, bio e caminho público de avatar de identidades aprovadas. O aviso SECURITY DEFINER é esperado para esse RPC público limitado.
+- A função crf_admin_purge_player_data exige auth.uid() e confirmação server-side de is_superliga_admin. Seu aviso SECURITY DEFINER é esperado para a operação privilegiada.
+- O RPC is_superliga_admin retorna apenas um booleano e sua chamada é usada pelo cliente para confirmar permissões; não expõe a lista de administradores.
+
+CORREÇÕES APLICADAS
+- search_path fixo em superliga_touch_updated_at.
+- Políticas RLS de perfil, solicitação de identidade e feedback otimizadas usando SELECT escalar para auth.uid()/is_superliga_admin().
+- Índices para chaves estrangeiras user_id/reviewed_by/updated_by.
+- Exclusão permanente agora busca os caminhos de fotos via RPC administrativo e apaga os arquivos pela Storage API. O SQL não tenta excluir diretamente em storage.objects, pois o Supabase bloqueia essa operação por proteção.
+- Política Storage adicional permite apagar fotos do bucket crf-avatars somente à Administração autenticada.
+- A função de purga remove mensagens, perfil e vínculos de identidade; preserva perfil se a mesma conta ainda possuir outra identidade de jogador aprovada.
+
+ALERTAS RESTANTES
+- Leaked Password Protection está desativada no Auth. Recomendação: ativar a proteção contra senhas comprometidas nas configurações Auth do Dashboard. A alteração não foi feita pelo conector.
+- Lints SECURITY DEFINER continuam para RPCs intencionais, restritos por autenticação/checagem administrativa ou com retorno público limitado.
+- A tabela superliga_admins sem policy e índices recém-criados sem uso foram mantidos intencionalmente; não são falhas funcionais.
+
+MIGRAÇÕES APLICADAS
+- crf_2_8_0_chat_jogadores
+- crf_2_8_0_supabase_audit_fixes
+- crf_2_8_0_purge_profile_files (substituída na sequência pela versão corrigida da Storage API)
+- crf_2_8_0_purge_storage_api
+
+Nenhum dado das competições ou dos seis participantes oficiais foi alterado pela auditoria.

@@ -1,0 +1,27 @@
+CRF 1.9.5 — RELATORIO DE TESTES
+Data da execucao: 22/12/2026
+
+RESULTADOS AUTOMATIZADOS
+[APROVADO] Regras de negocio: 66 testes, incluindo Copa Reinaldo, SuperLiga, temporadas, backups, exclusao/restauracao de jogadores e simulador estatistico (com possibilidade de zebra).
+[APROVADO] Smoke test de interface: abas, rotas, telas principais, calendario, previsualizacao administrativa, notificacoes, controles e funcoes administrativas.
+[APROVADO] Consistencia do pacote: identificadores 1.9.5, versionCode Android 22, projetos Windows/Android, assets Web replicados, escudos e fingerprint SHA-256 do pacote interno Windows.
+[APROVADO] Sistema de movimento: transicao de tela, revelacao por IntersectionObserver, microinteracoes por pointer, ondas de toque, entrada de modais/avisos e estados animados.
+[APROVADO] Acessibilidade de movimento: preservada a opcao interna para desligar animacoes e o suporte a prefers-reduced-motion.
+[APROVADO] Assistentes BAT: verificacao estatica dos cinco scripts (instalacao local, gerador EXE, compilador Windows, compilador Inno Setup e construtor APK), versao e etapas numeradas.
+[APROVADO] Modo offline: PIN, alteracoes locais, bloqueio de acesso indevido, conflito e sincronizacao explicita (ambiente simulado).
+[APROVADO] Recuperacao criptografada: AES-GCM/PBKDF2, sem token legivel, restauracao correta e rejeicao de senha incorreta.
+[APROVADO] Supabase Realtime: assinatura filtrada, atualizacao, fallback, pausa e retomada (ambiente simulado).
+[APROVADO] Snapshots em nuvem: listagem administrativa, previsualizacao, restauracao com controle de concorrencia, restricao de visualizador e renovacao de token (ambiente simulado).
+[APROVADO] Revisao estatica de seguranca: acoes administrativas, restricoes RLS verificadas pelo teste, restauracao concorrente, MVP manual e ausencia de votacao publica.
+[APROVADO] JavaScript: node --check em app.js, logic.js e cloud-sync.js.
+[APROVADO] CSS: 1.223 regras analisadas por tinycss2, zero erros de sintaxe.
+
+LIMITES DA VALIDACAO
+- Os arquivos BAT e PowerShell nao foram executados em Windows nesta sessao. A sintaxe e os fluxos foram revisados estaticamente, mas a execucao real ainda precisa de Windows.
+- Nao foi compilado EXE, APK ou instalador Inno Setup.
+- Nao houve teste manual de animacoes em tela fisica, Windows ou aparelho Android.
+- Os testes de Realtime e snapshots usam ambiente simulado; nenhum dado foi enviado ao Supabase real.
+- O GitHub Pages nao foi publicado nem atualizado.
+- Nenhuma migracao SQL, credencial ou politica do banco Supabase foi alterada.
+
+Conclusao: todos os testes automatizados executados nesta sessao passaram. Os itens listados em LIMITES DA VALIDACAO permanecem pendentes de verificacao no ambiente real.

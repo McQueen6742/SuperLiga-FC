@@ -1,0 +1,50 @@
+CRF — CONFEDERAÇÃO REINALDO DE FUTEBOL
+RELATÓRIO DE VALIDAÇÃO — VERSÃO 2.8.0 ESTÁVEL
+Data: 28/12/2026
+
+ESCOPO
+- Atualização institucional sem nomes de participantes.
+- Chat dos jogadores com acesso limitado a identidades aprovadas.
+- Simplificação da aba Mais e revamp visual rubro-negro.
+- Exclusão permanente de jogadores personalizados já excluídos.
+- Transição condicional da edição 2026/27 e temporadas anuais a partir de 2028.
+- Consistência dos projetos Web, Android e Windows.
+
+TESTES EXECUTADOS
+- 73 testes da lógica de competições e estado: APROVADOS.
+- Revisão estática de segurança, ações administrativas e RLS do chat: APROVADA.
+- Testes de interface e navegação: APROVADOS.
+- Consistência de pacote, versão, espelhos Android e bundle Windows: APROVADA.
+- API de conta e recursos de perfil: APROVADOS.
+- Snapshots de nuvem: APROVADOS.
+- Fichas e história dos escudos: APROVADAS.
+- Compatibilidade de recursos e dados anteriores: APROVADA.
+- Modo offline: APROVADO.
+- Sincronização em tempo real: APROVADA.
+- Recuperação criptografada: APROVADA.
+- Virada de temporada (sem Copa, com Copa e retorno apenas em 2028): APROVADA.
+- Verificação sintática JavaScript (app.js, logic.js, cloud-sync.js): APROVADA.
+
+SUPABASE
+A migração crf_2_8_0_chat_jogadores foi aplicada ao projeto conectado.
+Verificações posteriores confirmaram a existência da tabela crf_player_chat,
+RLS habilitada, políticas de leitura/envio limitadas a identidades aprovadas
+e função administrativa de exclusão permanente.
+Não foi feito teste de envio de mensagem com duas contas reais autenticadas.
+
+LIMITES DE COMPILAÇÃO
+Este pacote contém os projetos-fonte. APK, EXE nativo e instalador Inno Setup
+não foram compilados neste ambiente, pois as ferramentas nativas correspondentes
+não estão disponíveis. A compilação/instalação Windows deve ser testada no Windows
+do usuário. Não foi realizado teste físico em Android ou Windows.
+
+REGRA DE TEMPORADA
+A verificação da ocorrência da Copa considera os resultados/atividades oficiais
+registrados no aplicativo entre 28/12/2026 e 31/12/2026. O aplicativo não consegue
+inferir uma partida física que não tenha sido registrada nele.
+Backups exportados para fora do aplicativo antes da exclusão permanente também
+não podem ser apagados pelo aplicativo.
+
+RESULTADO
+Validações automatizadas e verificação do esquema remoto concluídas com sucesso.
+As limitações de compilação e de teste autenticado/real estão declaradas acima.

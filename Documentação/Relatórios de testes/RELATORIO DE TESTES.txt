@@ -1,0 +1,49 @@
+SUPERLIGA FC — CSL | RELATÓRIO DE TESTES
+Temporada 2026
+
+ALTERAÇÕES
+- Removidos da interface os campos de data, horário e situação.
+- Calendário simplificado para mostrar fase, confronto, resultado, tempo e acesso à administração.
+- Cronômetro independente para cada uma das 11 partidas.
+- Tempo inicial de 10:00, ajustável em minutos e segundos.
+- Controles Iniciar, Pausar e Zerar.
+- O cronômetro não confirma nem encerra automaticamente o resultado.
+- O estado do cronômetro é salvo e incluído no backup.
+- Refinamento visual: fundo em camadas, cartões, navegação, botões, tabelas e painel do cronômetro.
+- Adicionado projeto Windows Forms + WebView2 e script de compilação para gerar o EXE.
+- Adicionada integração de sincronização Supabase para compartilhar a mesma temporada entre Windows e Android.
+- Adicionada tela de conexão da conta CSL, envio/recebimento manual, sincronização periódica e tratamento básico de conflito.
+- Incluída migração SQL com RLS, acesso limitado a usuários autenticados e instruções de configuração.
+- Geradores Windows e Android atualizam os assets do site antes da compilação.
+
+VALIDAÇÕES EXECUTADAS
+- 31 testes automatizados da lógica do torneio e dos cronômetros passaram.
+- Sintaxe JavaScript verificada com node --check, incluindo o módulo de sincronização.
+- Validada a estrutura de sincronização dos dois projetos e a inclusão da permissão Android INTERNET.
+- Renderização HTML simulada para Início e Administração CSL.
+- Confirmado que a Administração contém os controles do cronômetro e não contém campos de data, horário ou situação.
+- Verificado que o pacote ZIP interno do aplicativo Windows corresponde aos arquivos HTML, CSS e JavaScript atualizados.
+
+LIMITAÇÃO
+- O executável Windows não foi compilado neste ambiente, pois não há SDK .NET nem compilador Windows instalado.
+- A sincronização em nuvem ainda precisa que a organização crie/configure seu próprio projeto Supabase e conta CSL; este ambiente não pode criar esse projeto externo sem as credenciais/ação do usuário.
+- APK e EXE atualizados não foram compilados nem testados fisicamente neste ambiente.
+- O projeto WindowsApp está preparado para gerar o arquivo WindowsApp/dist/SuperLigaFC.exe em um computador Windows com SDK .NET 8 e Microsoft Edge WebView2 Runtime.
+
+
+REVISAO ANDROID 1.2.0
+- A configuração da Publishable key foi consolidada no projeto principal e no espelho de assets Android.
+- O gerador não abre mais seletor de arquivo nem depende de escolher um segundo sync-config.js.
+- O gerador compara o arquivo de configuração da pasta principal com o arquivo que será empacotado nos assets.
+- Após a compilação, Verificar APK.ps1 abre o APK e compara URL/chave dentro do arquivo final com a configuração validada.
+- O aplicativo consulta /auth/v1/health antes do login para distinguir chave inválida de credenciais de usuário incorretas.
+- Polling remoto em intervalo de 5 segundos; atualização de cronômetro visual reduzida de 4 para 1 vez por segundo; pausas em segundo plano.
+- Versão Android: 1.2.0 (versionCode 3), minSdk 24, compileSdk 36, JDK 17, Gradle 8.13.
+- 31 testes automatizados da lógica do torneio e dos cronômetros passaram; verificação de sintaxe JavaScript executada.
+- A compilação e o teste físico em Android precisam ser confirmados no notebook/dispositivo do usuário; este ambiente não dispõe do Android SDK local.
+
+OTIMIZACAO DE ROLAGEM 1.2.1
+- Causa: background-attachment: fixed no body (repintura total a cada quadro). Ver OTIMIZACAO_ROLAGEM_1.2.1.md.
+- Raster na rolagem: Administracao 21391 ms -> 50 ms; FPS 26,5 -> 60 (CPU 6x mais lenta, emulacao).
+- 31 testes de logica aprovados; sincronizacao PC<->Android validada com Supabase simulado (10 verificacoes).
+- Nao testado em aparelho fisico; APK nao compilado neste ambiente.

@@ -1,0 +1,29 @@
+SUPERLIGA FC 1.6.0 — CRF
+
+IDENTIDADE
+CRF = Confederação Reinaldo de Futebol, entidade organizadora.
+SuperLiga = campeonato de pontos corridos.
+Copa Reinaldo = competição de grupos e mata-mata (os 11 jogos que antes eram apresentados como SuperLiga).
+
+NAVEGAÇÃO
+A barra principal tem cinco abas: Início, SuperLiga, Copa Reinaldo, Participantes e Mais. Os recursos adicionais ficam na Central Mais.
+
+SUPERLIGA DINÂMICA
+1. Entre como administrador.
+2. Abra a aba SuperLiga.
+3. Marque os participantes que estão presentes.
+4. Clique em Gerar próxima partida. O sistema sorteia um duelo novo apenas entre os presentes, prioriza duelos menos repetidos e tenta equilibrar a quantidade de jogos.
+5. Registre o placar. Após confirmar, o próximo confronto pode ser sorteado.
+A classificação usa vitória = 3 pontos, empate = 1, derrota = 0.
+
+COPA REINALDO
+A competição de grupos e mata-mata mantém os jogos e resultados já existentes. As partidas antigas continuam identificadas como Copa Reinaldo; não foram apagadas.
+
+RECURSOS
+Os 12 módulos escolhidos continuam acessíveis em Mais/Administração: gerador de mata-mata, temporadas, auditoria, perfis, sequência de resultados, galeria de conquistas, rivalidades, backup manual, sincronização, notificações, cartões de compartilhamento e painel administrativo.
+
+DADOS E ATUALIZAÇÃO
+O código mantém o identificador local de dados, o esquema do backup, a configuração Supabase e a identidade técnica do app Android/Windows. Faça um backup JSON antes de substituir instalações existentes. Atualize site, Windows e Android para a mesma versão antes de sincronizar entre aparelhos.
+
+COMPILAÇÃO
+Este pacote contém os projetos-fonte atualizados. Não inclui EXE/APK recém-compilados. Use os scripts de compilação nas pastas WindowsApp e AndroidApp.

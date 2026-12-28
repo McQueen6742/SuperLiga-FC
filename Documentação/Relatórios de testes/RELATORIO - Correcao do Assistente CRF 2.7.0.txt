@@ -1,0 +1,37 @@
+﻿CRF 2.7.0 — CORREÇÃO DO ASSISTENTE DE INSTALAÇÃO
+
+Problema observado
+Na primeira tela do assistente, os requisitos apareciam como aprovados, mas os botões de navegação não ficavam visíveis.
+
+Causa corrigida
+A barra inferior não era explicitamente trazida para a frente da área de conteúdo. Além disso, a observação da primeira tela avançava para a região ocupada pela barra.
+
+Ajustes
+- A barra inferior é trazida para a frente ao montar cada página.
+- O botão de navegação é mantido acima dos demais controles.
+- O botão de espera da etapa de compilação também recebe prioridade visual.
+- A observação da primeira tela foi reposicionada para terminar antes da barra inferior.
+
+Escopo
+Somente arquivos do assistente de instalação e seus textos de orientação foram alterados. Os arquivos do site, os dados dos jogadores, as competições, o banco Supabase e as credenciais não foram alterados. A versão do aplicativo continua 2.7.0; trata-se de uma correção do pacote do instalador.
+
+Verificações executadas
+- Testes de consistência do pacote: aprovados.
+- Smoke tests da interface: aprovados.
+- Revisão estática de segurança: aprovada.
+- Suíte principal de lógica: 71 testes aprovados.
+- Teste-crf270-features: aprovado.
+
+Limitação
+O assistente Windows não foi executado neste ambiente Linux. A correção foi revisada no código e nos limites geométricos dos controles, mas ainda precisa ser confirmada abrindo o ZIP no Windows.
+
+CORREÇÃO ADICIONAL APÓS TESTE REAL DO USUÁRIO
+O log do usuário confirmou que o dotnet publish terminou e que SuperLigaFC.exe foi copiado para WindowsApp\dist. A falha ocorria na transição entre a compilação concluída e a etapa de instalação. O assistente foi ajustado para confirmar a build pelo marcador de sucesso e pela existência do EXE, em vez de depender exclusivamente do ExitCode do cmd.exe. A instalação agora trata a criação dos atalhos como etapa não crítica: caso o Windows bloqueie um atalho, o aplicativo continua instalado e o assistente informa o aviso. Erros reais de cópia para a pasta de destino continuam sendo exibidos com a mensagem detalhada.
+
+
+Correção adicional do erro de transformação de argumento (27/12/2026):
+- Eliminada a chamada a um segundo powershell.exe na etapa de cópia/instalação.
+- O assistente agora invoca Install-CRF.ps1 diretamente no mesmo processo, com parâmetros tipados.
+- Opções de atalhos usam switches de exclusão, em vez de parâmetros Booleanos enviados pela linha de comando.
+- Falhas do script auxiliar são propagadas como exceções para a tela de erro, sem encerrar o assistente por exit.
+- A compilação e o instalador nativo ainda precisam ser confirmados no Windows do usuário; este ambiente não executa Windows PowerShell/WinForms.

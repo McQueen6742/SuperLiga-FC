@@ -1,0 +1,17 @@
+CRF — CONFEDERAÇÃO REINALDO DE FUTEBOL
+VERSÃO 1.9.3 — REVAMP VISUAL E SIMULADOR REALISTA
+
+NOVIDADES
+- Revamp visual completo em toda a interface, com nova hierarquia, navegação, cartões, formulários e identidade esportiva.
+- Simulador considera a posição no ranking para calcular a força dos participantes e as probabilidades pré-jogo.
+- O ranking dá vantagem, não vitória garantida: resultados inesperados continuam possíveis.
+- Relatório da partida fictícia mostra placar, probabilidades, gols esperados e lances decisivos.
+- Escudo oficial da CRF na assinatura no final da aba Mais.
+- Compactação inteligente do site no Windows: verifica hashes e ignora a etapa quando nada mudou.
+- Atualização do ZIP feita em arquivo temporário, validada antes da troca e com cópia anterior preservada.
+
+COMPILAÇÃO WINDOWS
+Execute Instalar CRF Windows.bat. Requisitos: SDK .NET 8 e Microsoft Edge WebView2 Runtime.
+
+IMPORTANTE
+O simulador é recreativo e não altera a classificação nem os resultados oficiais. Os seis participantes e as regras oficiais da Copa Reinaldo não foram alterados. Nenhuma mudança foi aplicada ao Supabase real.

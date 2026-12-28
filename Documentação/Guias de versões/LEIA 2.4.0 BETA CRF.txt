@@ -1,0 +1,11 @@
+CRF — VERSÃO 2.5.1
+IDENTIDADE RUBRO-NEGRA · ETAPA 1
+
+A interface agora usa preto, vermelho, branco e dourado em lugar da antiga paleta verde. A atualização cobre Web, Android e Windows, incluindo telas, painéis, cartões, botões, tabelas e efeitos visuais.
+
+ATUALIZAÇÃO DE ARTES: os três escudos rubro-negros enviados pela organização foram integrados às versões Web, Android e Windows. O favicon usa o escudo principal da CRF; os ícones do Android e do Windows e as artes do instalador também foram atualizados com o escudo CRF.
+
+A atualização não exige SQL e não altera o banco Supabase.
+
+Android: versionName 2.5.1 · versionCode 33.
+APK/EXE/instalador: precisam ser compilados nos ambientes nativos; não estão incluídos como binários prontos.

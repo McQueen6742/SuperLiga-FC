@@ -1,0 +1,43 @@
+CRF — CONFEDERAÇÃO REINALDO DE FUTEBOL
+PACOTE DE MELHORIAS 1.9.1
+
+ESTA PASTA
+- Projeto Web: index.html, css, js e images.
+- Aplicativo Windows: WindowsApp.
+- Aplicativo Android: AndroidApp.
+- Instalador Windows: Installer.
+- Testes automatizados: tests.
+
+NOVIDADES
+1. Escudo correto no cabeçalho de cada competição.
+2. Dica de fechar escudo adaptada para toque e computador.
+3. Seções do Painel CRF recolhíveis com texto Expandir/Recolher.
+4. Confirmação ao sair da conta.
+5. Exclusão e restauração de jogadores personalizados da SuperLiga, preservando o histórico.
+6. Frase bíblica/motivacional diária no Início e frases variáveis nos cartões.
+7. Controle Não receber notificações (preferência por aparelho).
+8. Simulador de partida sem efeito oficial.
+9. Decoração de datas comemorativas brasileiras no Início.
+10. Identidade institucional apresentada como CRF.
+
+IMPORTANTE
+- SuperLiga continua sendo o nome de uma competição, não de um time.
+- Os seis participantes oficiais da Copa Reinaldo não podem ser excluídos.
+- O melhor jogador continua sendo escolhido manualmente pela Administração; não há votação pública.
+- O simulador não salva resultados.
+- Os comunicados oficiais continuam acessíveis mesmo com notificações pausadas.
+- A preferência de notificações vale separadamente em cada aparelho.
+- Faça backup antes de atualizar instalações existentes.
+- Nenhuma alteração foi aplicada ao banco de dados Supabase nesta edição.
+
+COMPILAÇÃO
+- Windows: execute Instalar CRF Windows.bat em Windows com SDK .NET 8 e WebView2 Runtime.
+- Instalador: depois de gerar o EXE, use Inno Setup 6 e execute Installer/Compilar Instalador.bat.
+- Android: siga AndroidApp/Leia-me Android PT-BR.md; requer JDK 17 e Android SDK Platform 36.
+
+VERSÕES NATIVAS
+- Android versionName: 1.9.1; versionCode: 18.
+- Windows: versão 1.9.1.
+- Este pacote contém os projetos-fonte. APK, EXE e instalador não foram compilados nesta preparação.
+
+CONSULTE README.md PARA AS INSTRUÇÕES COMPLETAS.

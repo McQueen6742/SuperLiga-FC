@@ -8,5 +8,6 @@ window.SL_SYNC_CONFIG = {
   SUPABASE_ANON_KEY: 'sb_publishable__zWoZB-vj37DlA7liRt5dg_buU7AYJr',
   TABLE: 'superliga_state',
   ROW_ID: 'temporada-2026',
-  POLL_MS: 5000
+  POLL_MS: 5000,
+  REALTIME_ENABLED: true
 };

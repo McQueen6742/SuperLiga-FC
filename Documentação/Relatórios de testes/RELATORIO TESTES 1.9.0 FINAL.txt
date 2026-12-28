@@ -1,0 +1,30 @@
+RELATÓRIO DE TESTES — SUPERLIGA FC / CRF 1.9.0 FINAL
+
+Base: pacote completo 1.9.0 Beta 3 fornecido pelo usuário, finalizado com a retirada integral da votação pública de MVP e preservação da escolha manual pela Administração.
+
+VALIDAÇÕES EXECUTADAS NESTE AMBIENTE
+- node --check js/app.js: aprovado.
+- node --check js/logic.js: aprovado.
+- node --check js/cloud-sync.js: aprovado.
+- node tests/test.js: 60 testes de lógica aprovados.
+- node tests/test-offline-mode.js js/cloud-sync.js: aprovado (PIN, edição offline, proteção de acesso, detecção de conflitos e sincronização explícita).
+- node tests/test-recovery-encryption.js: aprovado (AES-GCM/PBKDF2, sem token em texto legível, restauração correta e rejeição de senha incorreta).
+- node tests/smoke-ui.js: aprovado (rotas/telas, painel, comparação de backups, detalhe da partida de recorde, administração e recursos offline simulados).
+- node tests/test-realtime.js: aprovado (WebSocket simulado, inscrição filtrada, atualização recebida, falha, reconexão e polling de segurança).
+- node tests/test-cloud-snapshots.js: aprovado (consulta administrativa, prévia, restauração compare-and-swap, bloqueio de visitante e renovação de token Realtime).
+- node tests/security-review.js: aprovado (ações administrativas, RLS, snapshots, MVP manual e ausência de votação pública).
+- node tests/package-consistency.js: aprovado (versões, assets Android/Web, projetos nativos e MVP manual consistentes).
+
+RESULTADO
+- 60 testes de lógica aprovados.
+- 7 suítes complementares aprovadas.
+- 3 verificações de sintaxe JavaScript aprovadas.
+- Cópia Android conferida contra os arquivos Web principais.
+- Pacote Web embutido no projeto Windows reconstruído a partir dos arquivos finais.
+- Votação pública de MVP removida do código, interface, SQL, documentação operacional e testes. A escolha manual pela Administração permanece.
+
+LIMITES DA VALIDAÇÃO
+- Nenhuma migração foi executada no Supabase real. Realtime e snapshots dependem da configuração correspondente no banco e na publicação `supabase_realtime`.
+- Não houve teste com dois aparelhos físicos, Android WebView instalado ou aplicativo Windows instalado.
+- APK, EXE e instalador não foram compilados neste ambiente; o pacote contém os projetos-fonte e scripts para compilação.
+- O APK debug produzido em outro ambiente pode ter assinatura diferente de uma instalação anterior. Exporte backup antes de qualquer reinstalação ou desinstalação.

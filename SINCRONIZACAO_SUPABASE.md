@@ -1,109 +1,51 @@
-# Sincronização da SuperLiga FC
+# Sincronização e segurança Supabase — CRF 2.8.0
 
-Este guia descreve a sincronização que existe atualmente no aplicativo entre computadores e celulares. Ele é uma referência para a configuração e a manutenção; não é um script SQL para executar.
+## Projeto conectado
 
-## Como funciona
+- Projeto: **SuperLiga FC** (`myujsclnwkkkiodttyun`).
+- Região: `sa-east-1`.
+- Estado verificado em 28/12/2026: ativo/saudável.
+- Organização: plano **Free**.
+- Tabela de temporada: `public.superliga_state`, registro `temporada-2026`.
+- Chave incluída no cliente: Publishable (`sb_publishable_...`). Nunca substituir por `service_role` ou chave Secret.
 
-O aplicativo usa o Supabase para autenticação e para compartilhar o estado da temporada 2026. O navegador mantém uma cópia local quando o armazenamento está disponível.
+A CRF usa Supabase Auth, Database/Postgres, Storage, RLS e Supabase Realtime. A publicação `supabase_realtime` inclui `public.superliga_state`, usada para receber atualizações da temporada em tempo real; o polling de 5 segundos permanece como contingência. Não foram encontradas Edge Functions nem branches de desenvolvimento no projeto durante a auditoria. Há um bucket `crf-avatars`; no momento da auditoria, ele continha um objeto de aproximadamente 57 KB.
 
-- **Visitante:** consulta a temporada publicada. Não precisa entrar em uma conta e não pode editar.
-- **Conta comum:** entra com e-mail e senha e pode consultar os dados. Não recebe permissão para publicar alterações.
-- **Administração CSL:** além de estar autenticada, a conta precisa ser reconhecida pela função `is_superliga_admin()` no banco. Só essa conta pode publicar mudanças.
+A integração disponível confirma o plano da organização, mas não expõe faturas nem medidor financeiro detalhado. Portanto, este documento não afirma valor de fatura nem consumo financeiro em tempo real.
 
-A chave presente em `js/sync-config.js` é uma chave **Publishable**, apropriada para o cliente público. Nunca substitua por uma chave Secret ou `service_role`.
+## Acesso aos dados
 
-## Configuração do aplicativo
+- Visitantes leem a temporada publicada.
+- Contas autenticadas comuns não podem publicar alterações do estado da competição.
+- Somente a conta listada em `public.superliga_admins` e confirmada por `public.is_superliga_admin()` pode gravar a temporada e executar ações administrativas.
+- `superliga_admins` mantém RLS ativado sem policy de acesso direto para clientes. Isso é intencional: a autorização ocorre pela função do banco, não pela leitura da tabela.
+- Todas as tabelas do schema `public` estavam com RLS ativado na auditoria.
 
-O arquivo `js/sync-config.js` contém os parâmetros públicos usados pelo cliente:
+## Chat de jogadores
 
-- `SUPABASE_URL`: URL do projeto.
-- `SUPABASE_ANON_KEY`: chave Publishable (ou uma chave anon legada, se o projeto ainda usar esse formato).
-- `TABLE`: tabela de estado compartilhado, atualmente `superliga_state`.
-- `ROW_ID`: registro da temporada, atualmente `temporada-2026`.
-- `POLL_MS`: intervalo de consulta de alterações, atualmente 5.000 ms.
+A tabela `public.crf_player_chat` usa RLS. Só uma conta com solicitação de identidade `accepted` pode ler o chat; para enviar, o `player_id` precisa corresponder ao vínculo aprovado daquela mesma conta. A tela do aplicativo não é a única barreira: essas regras são verificadas no Postgres.
 
-Não coloque senhas, tokens de sessão, chaves Secret ou `service_role` nesse arquivo, no HTML ou no repositório.
+## Exclusão permanente
 
-## O que existe no banco atualmente
+A exclusão permanente de um jogador temporário é uma ação administrativa online e exige confirmação dupla na interface. O cliente primeiro consulta `crf_admin_get_player_avatar_paths()` e apaga os arquivos pela Storage API. A política `CRF admin removes player avatars` permite essa exclusão apenas a uma sessão autenticada reconhecida como Administração CRF. Em seguida `crf_admin_purge_player_data()` remove mensagens, perfil e vínculos de identidade. O perfil é mantido quando a mesma conta ainda possui outra identidade de jogador aprovada.
 
-Auditoria somente de leitura realizada antes do fechamento desta versão:
+O SQL não executa DELETE direto em `storage.objects`: o próprio Supabase bloqueia esse caminho e exige a Storage API. Os dados locais, resultados e referências históricas são limpos no estado da temporada pelo aplicativo antes de sincronizar o novo estado.
 
-### `public.superliga_state`
+## Migrações 2.8.0
 
-Guarda o estado JSON da temporada num único registro, identificado por `temporada-2026`.
+1. `crf_2_8_0_chat_jogadores.sql` — tabela de chat, RLS e RPC de purga administrativa.
+2. `crf_2_8_0_supabase_audit_fixes.sql` — `search_path`, políticas RLS e índices.
+3. `crf_2_8_0_purge_storage_api.sql` — exclusão de foto pela Storage API e versão final das funções de purga.
+4. `crf_2_8_0_realtime_temporada.sql` — inclui `public.superliga_state` na publicação Realtime para a sincronização instantânea.
 
-- RLS está ativado.
-- A leitura do registro da temporada é permitida a `anon` e `authenticated`, para que visitantes possam consultar a competição.
-- INSERT e UPDATE exigem uma sessão autenticada e a confirmação da função `is_superliga_admin()`.
-- A tabela tem uma linha publicada no momento da auditoria.
+Essas migrações já foram aplicadas ao projeto conectado. Em outro projeto, execute-as na ordem indicada após aplicar as migrações-base existentes. Não execute `superliga_setup.sql` às cegas num projeto já configurado: esse arquivo serve como referência de setup inicial e pode recriar políticas/objetos.
 
-### `public.superliga_admins`
+## Alertas conhecidos
 
-Contém os IDs de usuários autorizados como Administração CSL.
+- **Leaked Password Protection:** o Supabase Auth indicou que a proteção de senhas comprometidas está desativada. Recomenda-se ativá-la em Authentication → Settings no Dashboard. Não foi possível alterar esse ajuste pelo conector.
+- Os alertas restantes de `SECURITY DEFINER` correspondem a RPCs intencionais: retorno público limitado a campos de jogadores aprovados, verificação booleana da conta administrativa e purga protegida por checagem de administrador dentro da função.
+- `superliga_admins` sem policy e índices recém-criados ainda sem uso foram mantidos intencionalmente.
 
-- RLS está ativado.
-- Não há políticas de leitura para `anon` ou `authenticated`; o cliente não consulta essa tabela diretamente.
-- A função `is_superliga_admin()` verifica no servidor se o usuário autenticado pertence à lista.
+## Cuidados de operação
 
-As políticas RLS e a verificação no banco são a proteção real das gravações. A restrição da tela administrativa no JavaScript é uma camada adicional de interface, não substitui o RLS.
-
-## Primeiro acesso em outro aparelho
-
-1. Abra a aplicação e escolha entrar com a mesma conta CSL usada no aparelho autorizado.
-2. Uma conta comum pode consultar, mas somente a Administração CSL confirmada pelo banco pode publicar mudanças.
-3. Na primeira conexão de um aparelho novo, os dados publicados na nuvem são baixados para esse aparelho.
-4. Depois da conexão, o aplicativo verifica alterações na nuvem em intervalos curtos.
-5. Faça um backup JSON antes de importar dados ou resolver uma divergência entre aparelhos.
-
-Não compartilhe a senha da conta CSL para facilitar a configuração. Cada pessoa deve usar a conta apropriada para o nível de acesso que recebeu.
-
-## Conflito entre aparelhos
-
-Se o administrador editar os dois aparelhos quase ao mesmo tempo, o aplicativo detecta quando o registro remoto mudou desde a última sincronização. Ele interrompe o envio automático para evitar sobrescrever silenciosamente a outra versão.
-
-Na área **Administração CSL → Sincronização PC ↔ Android**:
-
-- **Baixar dados da nuvem:** mantém a versão que já está publicada e substitui a cópia deste aparelho.
-- **Enviar dados deste aparelho:** mantém a versão local deste aparelho e substitui a cópia publicada na nuvem.
-
-As duas ações pedem confirmação antes de substituir os dados. Leia a confirmação com atenção e, em caso de dúvida, exporte um backup dos dois aparelhos antes de escolher.
-
-A sincronização automática não é uma fusão campo a campo. Ela compartilha o estado completo da temporada. Evite editar os dois aparelhos simultaneamente.
-
-## Backups e recuperação
-
-O painel administrativo permite exportar e importar um arquivo JSON.
-
-- Exporte um backup antes de importar outro arquivo ou resolver um conflito.
-- Guarde cópias fora do aparelho, em local seguro.
-- Importar substitui o estado atual pelo conteúdo do arquivo, após confirmação.
-- Se o armazenamento local do navegador estiver bloqueado ou cheio, o aplicativo avisa. Uma conta administradora conectada ainda pode enviar as alterações para a nuvem, mas sem uma cópia local não há recuperação offline naquele aparelho.
-
-O backup continua importante mesmo com a sincronização ativa: sincronização não substitui cópia de segurança independente.
-
-## Problemas comuns
-
-**“Não foi possível alcançar o Supabase”**
-Verifique a conexão com a internet e se a URL do projeto e a chave Publishable em `js/sync-config.js` estão corretas.
-
-**“Sua conta tem acesso somente para consulta”**
-A conta autenticada não foi reconhecida como Administração CSL. A edição não deve ser liberada apenas pela interface; a autorização precisa ser conferida no banco.
-
-**“Conflito detectado”**
-Não tente resolver editando os dois aparelhos novamente. Exporte backups e escolha explicitamente qual versão manter.
-
-**Visitante vê dados antigos**
-O modo visitante consulta a linha pública da temporada. Confira se a Administração publicou os dados mais recentes e aguarde a próxima consulta automática ou entre novamente.
-
-## Escopo encerrado — versão 1.9.0 FINAL
-
-A versão 1.9.0 FINAL fecha o escopo atual da SuperLiga FC/CSL. Os recursos já presentes permanecem disponíveis; esta publicação não adiciona um novo sistema de sincronização nem altera as regras da competição.
-
-As decisões técnicas desta edição são:
-
-- A nuvem é consultada periodicamente, em intervalos de cinco segundos (*polling*).
-- A sincronização compartilha o estado completo da temporada. Quando há conflito, a Administração escolhe qual cópia manter; não existe mesclagem automática campo a campo.
-- A aplicação é uma versão Web, acessada pelo navegador. Este repositório não contém um instalador APK nativo para Android nem um programa EXE nativo para Windows.
-- A finalização desta versão não alterou o banco Supabase, suas tabelas ou suas políticas de segurança.
-
-Essas escolhas não impedem o uso normal das funções atuais. Qualquer ampliação futura será tratada como uma nova versão, não como uma pendência desta edição.
+Faça backup antes de importar ou substituir dados. Atualize Web, Android e Windows para a mesma versão antes de usar a exclusão permanente. Backups exportados anteriormente para fora do aplicativo não são apagados pelo recurso de exclusão.

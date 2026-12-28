@@ -1,0 +1,29 @@
+CRF 2.3.1 — RELATÓRIO DE VERIFICAÇÃO
+====================================
+
+Alteração principal:
+- A foto de identidade na ficha pública do jogador tem dimensões limitadas.
+- Desktop: 88 x 88 px.
+- Celular (max-width 720 px): 68 x 68 px.
+- A imagem usa object-fit: cover e object-position: center.
+- A atualização foi sincronizada entre Web e Android.
+- O pacote interno site.bundle.zip do Windows foi reconstruído e seu fingerprint SHA-256 recalculado.
+
+Testes executados com sucesso:
+- 68 testes de lógica.
+- Consistência do pacote, versões e sincronização de assets.
+- Revisão estática de segurança.
+- Smoke tests das telas e navegação.
+- Testes simulados de perfil, upload e APIs de conta.
+- Histórico de snapshots e restauração concorrente.
+- Fichas dos escudos.
+- Modo offline (executado com caminho explícito para js/cloud-sync.js).
+- Realtime.
+- Recuperação criptografada.
+- Regressão CSS do avatar: dimensão de desktop/celular e object-fit: cover.
+- Integridade do ZIP e estrutura do bundle Windows.
+
+Limitações:
+- Não foi compilado APK, EXE ou instalador nesta sessão.
+- Não foram feitos testes em dispositivos físicos.
+- Não houve publicação no GitHub Pages.

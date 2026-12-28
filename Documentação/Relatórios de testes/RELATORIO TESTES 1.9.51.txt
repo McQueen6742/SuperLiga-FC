@@ -1,0 +1,31 @@
+CRF 1.9.51 — RELATÓRIO DE TESTES EXECUTADOS
+
+VERIFICAÇÕES DE SINTAXE
+[APROVADO] node --check js/app.js
+[APROVADO] node --check js/logic.js
+[APROVADO] node --check js/cloud-sync.js
+[APROVADO] node --check tests/package-consistency.js
+[APROVADO] node --check tests/test-crest-modal.js
+
+SUÍTES AUTOMATIZADAS
+[APROVADO] node tests/test.js — 66 testes de lógica.
+[APROVADO] node tests/test-offline-mode.js js/cloud-sync.js — acesso offline, PIN, restrições e sincronização explícita.
+[APROVADO] node tests/test-recovery-encryption.js — recuperação AES-GCM/PBKDF2 e validação de senha.
+[APROVADO] node tests/smoke-ui.js — navegação, renderização das páginas, notificações, prévia festiva e administração.
+[APROVADO] node tests/test-crest-modal.js — fichas dos três escudos, conteúdo, descrição abaixo da imagem e prevenção da navegação pelo cartão.
+[APROVADO] node tests/test-realtime.js — Realtime e fallback simulados.
+[APROVADO] node tests/test-cloud-snapshots.js — snapshots, permissões, prévia e restauração simulados.
+[APROVADO] node tests/security-review.js — revisão estática de segurança.
+[APROVADO] node tests/package-consistency.js — versões, cópia Android, escudos, hash e pacote embutido Windows.
+
+VERIFICAÇÕES DE DISTRIBUIÇÃO
+[APROVADO] As cópias Web e Android estão idênticas para HTML, CSS, JavaScript e imagens.
+[APROVADO] O ZIP embutido no projeto Windows contém index.html, CSS, JavaScript e os três escudos; teste de integridade ZIP passou.
+[APROVADO] Fingerprint SHA-256 do pacote Windows corresponde aos arquivos Web.
+[APROVADO] Metadados: Web 1.9.51; Android versionName 1.9.51/versionCode 23; Windows e instalador 1.9.51.
+
+LIMITES NÃO TESTADOS NESTA SESSÃO
+- Não foi feita inspeção manual em navegador real nem em celular físico; as verificações de interface foram automatizadas.
+- Não foram compilados EXE, APK ou instalador Inno Setup nesta sessão.
+- Não houve publicação no GitHub Pages.
+- Nenhuma conexão de escrita ou alteração foi feita no Supabase real.

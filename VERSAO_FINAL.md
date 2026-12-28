@@ -1,35 +1,27 @@
-# SUPERLIGA FC / CSL — versão 1.9.0 FINAL
+# CRF — Confederação Reinaldo de Futebol · versão 2.8.0
 
-**Situação:** versão final do escopo atual  
-**Data de fechamento:** 21/12/2026
+**Situação:** edição estável, pacote-fonte completo.  
+**Data:** 28/12/2026.
 
-A edição 1.9.0 FINAL registra como concluído o escopo atual da SuperLiga FC/CSL. A partir deste fechamento, o projeto fica estável com os recursos que já estão disponíveis. Não é necessário adicionar recursos maiores de infraestrutura ou criar versões nativas para continuar usando a competição.
+## O que entra nesta edição
 
-## O que fica disponível
+- História institucional reescrita sem revelar nomes de familiares ou participantes.
+- Chat privado de jogadores, com leitura e envio protegidos por RLS no Postgres.
+- Aba Mais reorganizada em Comunidade, Memória e Ferramentas adicionais recolhíveis.
+- Exclusão permanente de jogadores temporários, com limpeza do estado local/nuvem, mensagens, perfis, vínculos e fotos de avatar via Storage API.
+- Transição condicional entre as edições 2026/2027, sem criar registros quando só for necessário trocar o ano; anos a partir de 2028 seguem independentes.
+- Revamp visual rubro-negro, revisão de navegação e animações leves.
 
-- Aplicação Web acessada pelo navegador.
-- Modo visitante para consulta dos dados publicados.
-- Área administrativa liberada somente quando a conta autenticada é reconhecida como Administração CSL pelo Supabase.
-- Persistência local e sincronização com a nuvem conforme a conexão e as permissões da conta.
-- Aviso de conflito entre aparelhos, com escolha explícita da versão que será mantida.
-- Exportação e importação de backups JSON.
+## Supabase
 
-## Como a sincronização funciona nesta edição
+O projeto conectado está ativo e no plano Free. A auditoria conferiu RLS em todas as seis tabelas do schema público, migrações, RPCs, bucket de avatares, extensões e alertas de segurança/desempenho. As correções de search_path, RLS e índices foram aplicadas. As funções administrativas de exclusão foram atualizadas para apagar fotos pela Storage API (o Postgres bloqueia DELETE direto em storage.objects).
 
-A aplicação verifica atualizações na nuvem a cada cinco segundos. O conteúdo sincronizado é o estado completo da temporada. Quando dois aparelhos divergem, o envio automático é interrompido para evitar sobrescrita silenciosa; a Administração precisa escolher entre baixar a cópia da nuvem ou enviar a cópia deste aparelho.
+O aviso restante que requer ação no Dashboard é **Leaked Password Protection desativada** em Auth. Os avisos SECURITY DEFINER restantes correspondem a funções deliberadas, com retorno público limitado ou verificação de administrador no banco.
 
-## O que foi validado no projeto
+## Testes e compilação
 
-A automação do repositório contém testes para as regras da competição e testes de interface no Chromium. Os testes de navegador cobrem, entre outros pontos, o acesso de visitante, a proteção da área administrativa, a recuperação quando o armazenamento local falha, a rejeição de dados remotos inválidos e o alerta de conflito sem sobrescrita automática.
+A suíte declarada para esta edição contém 73 verificações de lógica e verificações adicionais estáticas/consistência de interface, segurança, sincronização, recuperação, transição de temporada e espelhamento Web/Android/Windows. O projeto deve ser tratado como pacote-fonte: não afirmar que APK, EXE ou instalador nativo foram compilados sem executar os ambientes nativos.
 
-O fluxo de integração contínua executa os testes de regras, os testes de navegador e a verificação de sintaxe JavaScript.
+## Publicação
 
-## Sobre APK e EXE
-
-Esta edição é Web. Um APK seria um pacote instalável para Android; um EXE seria um programa ou instalador para Windows. O repositório atual não contém projetos nativos para gerar esses pacotes, e eles não são necessários para acessar a aplicação pelo navegador.
-
-## Banco de dados
-
-O fechamento da versão 1.9.0 FINAL é uma atualização de identificação e documentação do projeto. Não altera tabelas, funções, gatilhos ou políticas do Supabase. O arquivo SQL antigo superliga_setup.sql continua desatualizado e não deve ser executado novamente.
-
-**Endereço da aplicação:** https://mcqueen6742.github.io/SuperLiga-FC/
+A aplicação Web fica na raiz do repositório GitHub Pages. O repositório deve conter os arquivos atuais `index.html`, `css/`, `js/`, `images/`, `tests/`, `supabase/` e documentação 2.8.0. Nunca enviar chaves Secret ou `service_role` ao repositório.

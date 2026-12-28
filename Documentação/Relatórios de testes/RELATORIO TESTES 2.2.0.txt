@@ -1,0 +1,64 @@
+CRF 2.2.0 — RELATÓRIO DE VERIFICAÇÃO
+====================================
+Base utilizada: SUPERLIGA_FC_CRF_WINDOWS_ANDROID_2.1.0.zip
+Data da preparação: 23/12/2026
+
+RECURSOS IMPLEMENTADOS
+----------------------
+- Perfil da conta: nome de exibição, descrição e foto JPG/PNG/WebP redimensionada
+  no navegador (limite original de 8 MB; imagem armazenada até 2 MB).
+- Solicitação de reconhecimento de jogador por conta autenticada com e-mail
+  confirmado. O servidor obtém o e-mail da conta; o solicitante não pode escolher
+  ou falsificar o e-mail enviado à Administração.
+- Análise manual pela Administração: aceitar ou recusar solicitações pendentes.
+  O nome, a foto e a descrição só entram na ficha pública após aprovação.
+- Feedback privado: envio por conta com e-mail confirmado; consulta restrita à
+  Administração e limite de 10 envios por hora por conta.
+- Fotos em bucket próprio, com chave aleatória por perfil e políticas de acesso
+  para restringir gravação/substituição/exclusão ao dono da foto.
+- Animação e sombra em todos os seletores de escudo usados no app; microinterações
+  e animações de entrada/rolagem também no computador.
+- Paleta consolidada em verde-floresta, lima e dourado nas interfaces Web,
+  Android e Windows. Cores semânticas de aviso/erro foram preservadas.
+- Assets Web sincronizados novamente no projeto Android.
+- Pacote interno do aplicativo Windows reconstruído e fingerprint SHA-256
+  atualizado/verificado.
+- Metadados de versão atualizados para 2.2.0; Android versionCode 27.
+
+TESTES EXECUTADOS
+-----------------
+[OK] node --check js/cloud-sync.js
+[OK] node --check js/app.js
+[OK] node tests/test.js — 68 testes de lógica aprovados.
+[OK] node tests/smoke-ui.js — páginas, navegação, decorações e controles.
+[OK] node tests/test-offline-mode.js js/cloud-sync.js
+[OK] node tests/test-cloud-snapshots.js
+[OK] node tests/test-recovery-encryption.js
+[OK] node tests/test-realtime.js
+[OK] node tests/test-crest-modal.js
+[OK] node tests/security-review.js
+[OK] node tests/test-account-features.js
+[OK] node tests/test-account-api.js — fluxo de conta simulado, foto comprimida,
+     solicitação com e-mail confirmado, feedback privado e bloqueio de conta
+     não confirmada/sem privilégio administrativo.
+[OK] node tests/package-consistency.js — Web/Android, projetos nativos,
+     assets, metadados e bundle Windows.
+[OK] CSS parse com tinycss2.
+[OK] XML do AndroidManifest e colors.xml.
+[OK] ZIP interno Windows: integridade e entradas essenciais.
+
+ATIVAÇÃO / LIMITAÇÕES
+---------------------
+- A migração supabase/crf_2.2.0_perfis_identidade_feedback.sql está incluída,
+  mas NÃO foi executada no projeto Supabase remoto. Execute-a manualmente no
+  SQL Editor após revisar/guardar backup. Os novos recursos de perfil,
+  foto, reivindicação e feedback dependem dela e do e-mail confirmado no Auth.
+- Não foi feita alteração remota no Supabase, em tabelas existentes ou em RLS
+  preexistente.
+- Não foram compilados APK, EXE ou instalador Inno Setup nesta preparação.
+  A presença de scripts/projetos-fonte não significa que binários tenham sido
+  gerados. Também não houve teste físico em aparelhos ou instalação real.
+- O GitHub Pages não foi publicado/atualizado nesta preparação.
+
+Resultado: testes locais automatizados aprovados. A validação de backend real,
+compilação nativa e instalação em dispositivos continua pendente.

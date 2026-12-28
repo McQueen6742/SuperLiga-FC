@@ -1,0 +1,14 @@
+CRF 2.2.0 — ATUALIZAÇÃO GRANDE
+
+- Meu perfil: nome de exibição, descrição e foto comprimida.
+- Solicitação de reconhecimento de jogador com e-mail confirmado; a Administração aceita ou recusa.
+- Nome, foto e descrição só aparecem na ficha pública após aprovação. E-mail permanece privado.
+- Feedback privado para a Administração, com limite de 10 envios por hora por conta.
+- Escudos com sombras/animações; movimentos restaurados também no computador.
+- Paleta atualizada para verde-floresta, lima e dourado nas interfaces.
+
+ATIVAÇÃO NECESSÁRIA: execute manualmente no SQL Editor do Supabase o arquivo
+supabase/crf_2.2.0_perfis_identidade_feedback.sql. A migração NÃO foi aplicada ao banco remoto.
+
+Android: versionName 2.2.0, versionCode 27, saída CRF 2.2.0.apk.
+EXE/APK/instalador não foram compilados nesta preparação.

@@ -1,0 +1,65 @@
+name: Validar e empacotar CRF 2.8.0
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    name: Testes automatizados
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verificar sintaxe
+        run: |
+          node --check js/app.js
+          node --check js/logic.js
+          node --check js/cloud-sync.js
+      - name: Testes da competição e temporada
+        run: node tests/test.js
+      - name: Testes do modo offline
+        run: node tests/test-offline-mode.js js/cloud-sync.js
+      - name: Testes de recuperação criptografada
+        run: node tests/test-recovery-encryption.js
+      - name: Testes de interface
+        run: node tests/smoke-ui.js
+      - name: Testes das fichas dos escudos
+        run: node tests/test-crest-modal.js
+      - name: Testes da API de conta e identidade
+        run: node tests/test-account-api.js
+      - name: Testes dos recursos de conta
+        run: node tests/test-account-features.js
+      - name: Testes Supabase Realtime (simulados)
+        run: node tests/test-realtime.js
+      - name: Testes do histórico remoto (simulados)
+        run: node tests/test-cloud-snapshots.js
+      - name: Testes de transição anual
+        run: node tests/test-season-transition.js
+      - name: Revisão estática de segurança
+        run: node tests/security-review.js
+      - name: Consistência Web, Android e Windows
+        run: node tests/package-consistency.js
+
+  pacote-completo:
+    name: Gerar único ZIP do projeto completo
+    needs: validar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+      - name: Criar ZIP completo
+        run: zip -qr "CRF 2.8.0 - Projeto Completo.zip" . -x '.git/*' '**/build/*' '**/bin/*' '**/obj/*' '**/dist/*' '**/Output/*' '**/.gradle/*' 'AndroidApp/local.properties'
+      - name: Publicar único pacote
+        uses: actions/upload-artifact@v4
+        with:
+          name: CRF 2.8.0 - Projeto Completo
+          path: CRF 2.8.0 - Projeto Completo.zip

@@ -1,0 +1,20 @@
+CRF — CONFEDERAÇÃO REINALDO DE FUTEBOL
+VERSÃO 2.3.2 — HISTÓRICO COMPLETO DE ATUALIZAÇÕES
+
+NOVIDADES
+- Nova página pública “Histórico de atualizações” na aba Mais.
+- Linha do tempo reúne as novidades públicas registradas das versões 1.2.0 até 2.3.2.
+- Histórico separado por versão, com novidades e melhorias em linguagem simples.
+- As notas são apresentadas em linguagem simples e organizadas por versão.
+
+COMPATIBILIDADE
+- Atualização de interface e conteúdo; não exige nova migração do Supabase.
+- Web, Android e Windows usam os mesmos arquivos de interface.
+- Android: versionName 2.3.2; versionCode 30; saída CRF 2.3.2.apk.
+
+COMPILAÇÃO
+- Android: JDK 17 e Android SDK Platform 36; execute AndroidApp\Gerar APK Windows.bat.
+- Windows: .NET SDK 8 e WebView2 Runtime; execute Instalar CRF Windows.bat.
+- Instalador: Inno Setup 6 e Installer\Compilar Instalador.bat.
+
+O pacote contém projetos-fonte; não inclui binários recém-compilados.

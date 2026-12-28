@@ -1,0 +1,28 @@
+﻿CRF 2.8.0 — PACOTE ÚNICO PARA WINDOWS
+
+COMO INSTALAR
+1. Extraia esta pasta do ZIP para um local do computador.
+2. Abra a pasta CRF 2.8.0 Windows.
+3. Execute Instalar CRF Windows.bat.
+4. Siga o assistente visual: escolha a pasta, os atalhos e se deseja abrir a CRF ao concluir.
+
+O QUE O ASSISTENTE FAZ
+- Verifica Windows de 64 bits e SDK .NET 8.
+- Mostra se o WebView2 Runtime foi detectado e oferece a página oficial caso falte.
+- Atualiza e valida os arquivos internos do site.
+- Compila o aplicativo Windows como executável único e autocontido.
+- Instala no perfil do usuário e cria os atalhos selecionados.
+
+REQUISITOS
+- Windows 10 ou 11 de 64 bits.
+- SDK .NET 8: https://dotnet.microsoft.com/pt-br/download/dotnet/8.0
+- Microsoft Edge WebView2 Runtime: https://developer.microsoft.com/microsoft-edge/webview2/
+- Internet na primeira compilação para restaurar as dependências NuGet.
+
+A instalação não exige permissões de administrador. O pacote não contém um EXE Windows pré-compilado; ele o prepara no próprio Windows usando o SDK instalado.
+
+CORREÇÃO DO ASSISTENTE
+Esta compilação corrige a barra inferior do assistente: os botões Voltar/Continuar ficam visíveis e a observação da primeira tela não invade a área dos botões. O aplicativo e os dados da CRF permanecem na versão 2.8.0.
+
+
+Correção adicional do instalador: o processo agora confirma a compilação pelo arquivo gerado e pela mensagem final do script, evitando falso erro de código de saída do cmd.exe. A cópia do executável é a etapa principal; falhas isoladas na criação dos atalhos são apresentadas como avisos, sem cancelar a instalação.

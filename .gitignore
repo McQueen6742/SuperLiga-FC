@@ -1,0 +1,14 @@
+# Compilações e cache
+.gradle/
+**/build/
+**/bin/
+**/obj/
+**/dist/
+**/Output/
+
+# Configuração local do Android
+AndroidApp/local.properties
+
+# Pacote Web interno, regenerado por WindowsApp/Update-SiteBundle.ps1
+WindowsApp/Assets/site.bundle.zip
+WindowsApp/Assets/site.bundle.sha256

@@ -1,0 +1,32 @@
+CRF — RELATÓRIO DE TESTES 1.9.3
+Data: 22/12/2026
+
+RESULTADO
+- 66 testes de lógica passaram.
+- Verificação de sintaxe JavaScript (app.js, logic.js e cloud-sync.js): aprovada.
+- Modo offline e proteção contra conflitos: aprovado.
+- Recuperação criptografada AES-GCM/PBKDF2: aprovada.
+- Testes de navegação e interface (smoke UI): aprovados.
+- Prévia de datas comemorativas restrita à Administração: aprovada.
+- Simulação de eventos Realtime: aprovada.
+- Snapshots remotos e restauração com controle de concorrência: aprovados.
+- Revisão estática de segurança: aprovada.
+- Consistência do pacote Web/Android/Windows, versões, escudos e simulador: aprovada.
+- ZIP interno do Windows: estrutura e arquivos essenciais verificados; hash SHA-256 confere.
+
+MELHORIAS 1.9.3
+- Simulador recreativo com força derivada do ranking, probabilidades pré-jogo, gols esperados e cronologia de gols. A vantagem do favorito não determina o resultado; zebras continuam possíveis.
+- Revamp visual geral da interface, com nova hierarquia visual, navegação, cartões, botões, formulários, painéis e componentes do simulador.
+- Escudo oficial da CRF no rodapé institucional da aba Mais.
+- Atualização inteligente do pacote interno do Windows: compara hashes, pula a compactação se o site não mudou, valida o ZIP temporário e preserva uma cópia anterior para recuperação.
+
+LIMITES DA VALIDAÇÃO
+- O script PowerShell de atualização foi revisado estaticamente e seus resultados foram validados por testes de hash/ZIP, mas não foi executado em um Windows real neste ambiente.
+- O comando dotnet publish não foi executado; nenhum EXE ou instalador foi compilado nesta sessão.
+- O Gradle não foi executado; nenhum APK foi compilado nesta sessão.
+- Não houve teste em dispositivo físico nem validação visual em navegador real.
+- Nenhuma alteração foi aplicada ao banco de dados, tabelas ou políticas RLS do Supabase.
+- O pacote-fonte não foi publicado no GitHub Pages nem enviado ao repositório GitHub.
+
+OBSERVAÇÃO
+A compilação Windows deve ser feita no Windows com SDK .NET 8 e WebView2 Runtime disponível. Na primeira execução, o atualizador calcula o hash e prepara o ZIP. Nas execuções seguintes, se index.html, css, js e images permanecerem iguais e o ZIP estiver válido, a compactação é ignorada.

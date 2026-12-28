@@ -1,0 +1,11 @@
+CRF — APK ANDROID 2.4.0 Beta
+
+Versão: 2.4.0 Beta (versionCode 31). Android mínimo: 7.0 (API 24).
+
+1. Faça backup JSON dos dados e confirme a sincronização antes de atualizar.
+2. Abra a pasta AndroidApp e execute Gerar APK Windows.bat.
+3. Requisitos: JDK 17, Android SDK Platform 36 e Build-Tools 36.0.0.
+4. O script valida a configuração, copia os arquivos Web atuais e compila o APK de depuração.
+5. Saída: app\build\outputs\apk\debug\CRF 2.4.0 Beta.apk.
+
+A assinatura de depuração é gerada pelo ambiente de compilação. Não é garantido que ela corresponda à assinatura de um APK anterior; não desinstale a versão existente sem backup.

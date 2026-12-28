@@ -1,0 +1,30 @@
+CRF 2.3.2 — RELATÓRIO DE VERIFICAÇÃO
+
+NOVO RECURSO
+- Página “Histórico de atualizações” adicionada à aba Mais.
+- Linha do tempo pública com 25 versões, da 1.2.0 até a 2.3.2.
+- Conteúdo organizado por versão em cartões expansíveis, com a versão mais recente aberta por padrão.
+- O histórico apresenta as novidades e melhorias da experiência de quem usa a CRF; não revela ferramentas internas.
+- A descrição das datas comemorativas usa somente a referência pública ao modo de decoração para datas festivas.
+
+COMPATIBILIDADE
+- Web, Android e Windows sincronizados com os mesmos arquivos de interface.
+- Android versionName 2.3.2 / versionCode 30.
+- Windows e instalador identificados como 2.3.2.
+- Fingerprint SHA-256 do bundle Windows recalculado e conferido.
+- Nenhuma migração ou alteração do Supabase é necessária nesta atualização.
+
+TESTES EXECUTADOS
+- 68 testes de lógica.
+- Teste de fumaça da interface: inclui rota, acesso pelo Mais, 25 versões e verificação de conteúdo público.
+- Testes offline, recuperação criptografada, Realtime, snapshots, fichas dos escudos e revisão estática de segurança.
+- Testes simulados de perfil, identidade e feedback.
+- Consistência do pacote, assets Android/Web e bundle Windows.
+- Sintaxe JavaScript verificada.
+
+LIMITAÇÕES
+- APK, EXE e instalador não foram compilados nesta preparação.
+- Não foi executado teste físico em dispositivos.
+- O GitHub Pages não foi publicado nesta preparação.
+
+Consulte RELATORIO TESTES 2.3.2 EXECUCAO.txt para a saída completa dos comandos.
