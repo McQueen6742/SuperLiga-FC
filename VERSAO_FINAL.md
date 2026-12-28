@@ -1,27 +1,16 @@
-# CRF — Confederação Reinaldo de Futebol · versão 2.8.0
+# CRF — Confederação Reinaldo de Futebol · versão 2.9.1
 
-**Situação:** edição estável, pacote-fonte completo.  
+**Situação:** pacote-fonte estável, distribuído em ZIP completo.
 **Data:** 28/12/2026.
 
-## O que entra nesta edição
-
-- História institucional reescrita sem revelar nomes de familiares ou participantes.
-- Chat privado de jogadores, com leitura e envio protegidos por RLS no Postgres.
-- Aba Mais reorganizada em Comunidade, Memória e Ferramentas adicionais recolhíveis.
-- Exclusão permanente de jogadores temporários, com limpeza do estado local/nuvem, mensagens, perfis, vínculos e fotos de avatar via Storage API.
-- Transição condicional entre as edições 2026/2027, sem criar registros quando só for necessário trocar o ano; anos a partir de 2028 seguem independentes.
-- Revamp visual rubro-negro, revisão de navegação e animações leves.
+## Distribuição e instalação
+- Um único ZIP completo do projeto é publicado.
+- Windows: `Instalar CRF Windows.bat` abre o assistente gráfico, que compila com .NET 8 e instala no perfil do usuário.
+- Android: `AndroidApp/Gerar APK Windows.bat` sincroniza os arquivos Web, compila e valida o APK localmente.
+- Atualizações são manuais. Não existe atualização automática do executável Windows nem do conteúdo Web Android.
 
 ## Supabase
-
-O projeto conectado está ativo e no plano Free. A auditoria conferiu RLS em todas as seis tabelas do schema público, migrações, RPCs, bucket de avatares, extensões e alertas de segurança/desempenho. As correções de search_path, RLS e índices foram aplicadas. As funções administrativas de exclusão foram atualizadas para apagar fotos pela Storage API (o Postgres bloqueia DELETE direto em storage.objects).
-
-O aviso restante que requer ação no Dashboard é **Leaked Password Protection desativada** em Auth. Os avisos SECURITY DEFINER restantes correspondem a funções deliberadas, com retorno público limitado ou verificação de administrador no banco.
+A 2.9.1 é uma revisão do empacotamento e do processo de instalação. Não altera tabelas, funções, políticas RLS, Storage, Auth ou Realtime. A auditoria atual encontrou a organização no plano Free, sem Edge Functions implantadas. Permanecem alertas do painel para funções `SECURITY DEFINER` (com verificações internas de acesso administrativo onde aplicável) e para Leaked Password Protection desativada em Auth; estes pontos não foram modificados por esta versão.
 
 ## Testes e compilação
-
-A suíte declarada para esta edição contém 73 verificações de lógica e verificações adicionais estáticas/consistência de interface, segurança, sincronização, recuperação, transição de temporada e espelhamento Web/Android/Windows. O projeto deve ser tratado como pacote-fonte: não afirmar que APK, EXE ou instalador nativo foram compilados sem executar os ambientes nativos.
-
-## Publicação
-
-A aplicação Web fica na raiz do repositório GitHub Pages. O repositório deve conter os arquivos atuais `index.html`, `css/`, `js/`, `images/`, `tests/`, `supabase/` e documentação 2.8.0. Nunca enviar chaves Secret ou `service_role` ao repositório.
+A suíte Node valida lógica, interface, sincronização, recuperação, transições, segurança e consistência entre Web/Android/Windows. O GitHub Actions compila o Android e valida o build Windows, mas não publica APK ou EXE isolados.
