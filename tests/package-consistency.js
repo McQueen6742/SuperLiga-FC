@@ -1,4 +1,4 @@
-/* Verificação de consistência do pacote CRF 2.8.0. Execute: node tests/package-consistency.js */
+/* Verificação de consistência do pacote CRF 2.9.0. Execute: node tests/package-consistency.js */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -11,17 +11,22 @@ const same = (a,b,label) => assert.deepEqual(fs.readFileSync(path.join(root,a)),
 const html=read('index.html'),app=read('js/app.js'),logic=read('js/logic.js'),css=read('css/style.css'),gradle=read('AndroidApp/app/build.gradle');
 assert.ok(html.includes('application-version" content="2.8.0"'));
 assert.ok(html.includes('Edição 2.8.0') && html.includes('app.js?v=2.8.0') && html.includes('Dados v7'));
-assert.ok(gradle.includes('versionCode 36') && gradle.includes("versionName '2.8.0'"));
-assert.ok(read('AndroidApp/Leia-me Android PT-BR.md').includes('versionCode`: 36'));
-assert.ok(read('README.md').includes('Versão 2.8.0') && read('README.md').includes('versionCode` 36'));
-assert.ok(read('WindowsApp/SuperLigaFC.Windows.csproj').includes('<Version>2.8.0</Version>'));
+assert.ok(gradle.includes('versionCode 37') && gradle.includes("versionName '2.9.0'"));
+assert.ok(read('AndroidApp/Leia-me Android PT-BR.md').includes('versionCode: 37'));
+assert.ok(read('README.md').includes('Versão 2.9.0') && read('README.md').includes('versionCode` 37'));
+assert.ok(read('WindowsApp/SuperLigaFC.Windows.csproj').includes('<Version>2.9.0</Version>'));
 assert.ok(read('Installer/SuperLigaFC.iss').includes('MyAppVersion "2.8.0"') && read('Installer/SuperLigaFC.iss').includes('CRF-2.8.0-Instalador-Windows'));
-for(const file of ['Instalar CRF Windows.bat','WindowsApp/Assistente-Instalacao.ps1','WindowsApp/Install-CRF.ps1','WindowsApp/build-windows.bat','Installer/Compilar Instalador.bat','AndroidApp/Gerar APK Windows.bat']) assert.ok(read(file).includes('2.8.0'),file+' sem versão 2.8.0');
+for(const file of ['Instalar CRF Windows.bat','WindowsApp/Assistente-Instalacao.ps1','WindowsApp/Install-CRF.ps1','WindowsApp/build-windows.bat','Installer/Compilar Instalador.bat']) assert.ok(read(file).includes('2.8.0'),file+' sem versão 2.8.0');
 assert.ok(read('Instalar CRF Windows.bat').includes('Assistente-Instalacao.ps1'),'O único launcher Windows não abre o assistente visual.');
 assert.ok(read('WindowsApp/Assistente-Instalacao.ps1').includes('Personalize sua instalação') && read('WindowsApp/Assistente-Instalacao.ps1').includes('Criar atalho na Área de Trabalho'));
 assert.ok(read('WindowsApp/Assistente-Instalacao.ps1').includes('Microsoft Edge WebView2') && read('WindowsApp/Assistente-Instalacao.ps1').includes('SDK .NET 8'));
 assert.ok(!fs.existsSync(path.join(root,'Criar_Atalho_Desktop.bat')) && !fs.existsSync(path.join(root,'Gerar_EXE_Windows.bat')),'Scripts antigos duplicados ainda estão na raiz.');
-assert.ok(read('AndroidApp/Gerar APK Windows.bat').includes('CRF 2.8.0.apk') && read('AndroidApp/Gerar APK Windows.bat').includes('codigo 36'));
+assert.ok(read('AndroidApp/Gerar APK Windows.bat').includes('CRF 2.9.0.apk') && read('AndroidApp/Gerar APK Windows.bat').includes('codigo 37'));
+assert.ok(read('AndroidApp/Atualizar CRF Android.bat').includes('debug.keystore') && read('AndroidApp/Atualizar CRF Android.bat').includes('Gerar APK Windows.bat'));
+const otaUpdater=read('AndroidApp/app/src/main/java/br/com/csl/superligafc/WebAssetUpdater.java');
+assert.ok(otaUpdater.includes('MessageDigest.getInstance("SHA-256")') && otaUpdater.includes('MAX_EXPANDED_BYTES') && otaUpdater.includes('KEY_PENDING_VERSION'));
+assert.ok(read('AndroidApp/app/src/main/java/br/com/csl/superligafc/MainActivity.java').includes('WebAssetUpdater.checkForUpdates(this)'));
+assert.ok(read('AndroidApp/app/src/main/AndroidManifest.xml').includes('android.permission.INTERNET'));
 
 // Web e Android precisam usar os mesmos arquivos fonte.
 same('index.html','AndroidApp/app/src/main/assets/www/index.html','HTML Android');
