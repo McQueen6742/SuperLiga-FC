@@ -29,3 +29,5 @@ O pacote distribuído é **um único ZIP completo do projeto**. APK, EXE de exec
 - Testes e documentação: `tests/` e `Documentação/`.
 
 A 2.9.1 não altera tabelas, autenticação, políticas RLS, chaves ou configurações do Supabase.
+
+**Distribuição da 2.9.1:** [baixar o ZIP completo no GitHub Releases](https://github.com/McQueen6742/SuperLiga-FC/releases/tag/v2.9.1) após a publicação da validação.
