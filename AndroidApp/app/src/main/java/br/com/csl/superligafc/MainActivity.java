@@ -25,6 +25,7 @@ import android.widget.Toast;
 
 import androidx.webkit.WebViewAssetLoader;
 
+import java.io.File;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
@@ -57,6 +58,9 @@ public final class MainActivity extends Activity {
         if (!restored) {
             webView.loadUrl(START_URL);
         }
+
+        // A atualização Web é baixada em segundo plano e ativada na próxima abertura.
+        WebAssetUpdater.checkForUpdates(this);
     }
 
     private void configureSystemBars() {
@@ -115,9 +119,16 @@ public final class MainActivity extends Activity {
         settings.setSupportMultipleWindows(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
 
-        final WebViewAssetLoader assetLoader = new WebViewAssetLoader.Builder()
-                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
-                .build();
+        File downloadedWebRoot = WebAssetUpdater.activatePending(this);
+        WebViewAssetLoader.Builder assetLoaderBuilder = new WebViewAssetLoader.Builder();
+        if (downloadedWebRoot != null) {
+            assetLoaderBuilder.addPathHandler("/assets/",
+                    new WebViewAssetLoader.InternalStoragePathHandler(this, downloadedWebRoot));
+        } else {
+            assetLoaderBuilder.addPathHandler("/assets/",
+                    new WebViewAssetLoader.AssetsPathHandler(this));
+        }
+        final WebViewAssetLoader assetLoader = assetLoaderBuilder.build();
 
         webView.addJavascriptInterface(new AndroidBridge(), "Android");
         webView.setWebViewClient(new WebViewClient() {

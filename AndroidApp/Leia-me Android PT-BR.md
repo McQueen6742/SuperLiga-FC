@@ -1,61 +1,50 @@
-# CRF — aplicativo Android (APK) · versão 2.8.0
+# CRF — aplicativo Android (APK) · versão 2.9.0
 
-Projeto Android que abre o painel oficial da CRF em janela própria, usando Android WebView com os arquivos do site incluídos no APK. As funções do torneio funcionam sem hospedagem; sincronização entre aparelhos exige internet e Supabase configurado.
+A versão 2.9.0 adiciona atualização automática do conteúdo Web. A CRF consulta a última publicação oficial, baixa o pacote da interface quando existe versão nova, valida tamanho e SHA-256 e prepara a atualização para a próxima abertura. Não exige Play Store nem serviço pago.
 
 ## Compatibilidade e versão
 
 - Android mínimo 7.0 (API 24).
-- `applicationId`: `br.com.csl.superligafc`.
-- `versionCode`: 36; `versionName`: 2.8.0.
-- Atualização por cima exige assinatura digital igual à da versão instalada. Este pacote não inclui uma chave de assinatura privada.
+- applicationId: br.com.csl.superligafc.
+- versionCode: 37; versionName: 2.9.0.
+- Arquivos Web atualizados ficam na área privada do aplicativo; os dados do WebView, conta e backups são preservados.
+- Mudanças de código nativo Android ainda exigem um APK novo e a confirmação do instalador do Android.
 
-## Recursos incluídos
+## Atualização Web automática
 
-- Copa Reinaldo com seis participantes, dois grupos e 11 partidas; SuperLiga dinâmica e independente.
-- Administração CRF para editar e confirmar resultados.
-- Melhor jogador escolhido manualmente pela Administração.
-- Persistência local, sincronização com Windows via Supabase, Realtime quando habilitado e polling como alternativa.
-- Exportação e importação de backups JSON pelo seletor de arquivos Android.
-- Comparação de backups, histórico remoto de versões, prévia e restauração condicional.
-- Administração offline com PIN e recuperação criptografada de conta.
-- Interface, ícones e identidade CRF adaptados para telas de toque.
+- A verificação ocorre em segundo plano, no máximo uma vez a cada 12 horas.
+- A fonte é o manifesto crf-android-update.json da última publicação oficial no GitHub Releases.
+- O APK verifica versão mínima, endereço oficial, tamanho e SHA-256 antes de extrair.
+- O pacote é extraído em uma pasta temporária privada e só é ativado depois da validação dos arquivos essenciais.
+- A nova interface passa a ser usada na próxima abertura. A tela atual não é recarregada no meio de uma partida.
+- Sem internet ou sem nova versão publicada, o aplicativo continua usando os arquivos locais embutidos.
 
-## Antes de atualizar
+## Primeira instalação do atualizador 2.9.0
 
-Exporte um backup JSON e confirme a sincronização, se estiver usando a nuvem. Não desinstale a versão anterior antes de verificar se os dados estão protegidos. Se o Android informar conflito de assinatura, pare: uma instalação com assinatura diferente não atualiza por cima. Desinstalar pode apagar os dados locais do WebView.
+Para atualizar por cima da versão instalada e preservar os dados, o novo APK precisa usar o mesmo certificado da instalação atual.
 
-## Gerar o APK no Windows
+1. No mesmo notebook em que o APK atual foi compilado, extraia o ZIP completo do projeto 2.9.0.
+2. Abra AndroidApp e execute Atualizar CRF Android.bat.
+3. O script confirma que a chave local .android/debug.keystore já existe. Ele não cria nem substitui essa chave.
+4. Transfira app/build/outputs/apk/debug/CRF 2.9.0.apk para o celular e abra o arquivo.
+5. Escolha Atualizar quando o Android perguntar.
 
-### Requisitos
+**Não desinstale a CRF antiga.** Se o Android indicar conflito de assinatura ou oferecer apenas desinstalar, cancele e faça um backup antes de qualquer migração. Uma assinatura diferente não atualiza o aplicativo por cima.
 
-1. JDK 17.
-2. Android SDK Command-line Tools, Android SDK Platform 36, Build-Tools 36.0.0 e Platform-Tools.
-3. Variáveis `ANDROID_HOME` e `ANDROID_SDK_ROOT` apontando para a pasta do SDK. Android Studio não é obrigatório.
+## Compilar manualmente no Windows
 
-### Compilar
+Requisitos: JDK 17, Android SDK Platform 36, Build-Tools 36.0.0 e Platform-Tools. Android Studio não é obrigatório.
 
-1. Extraia o pacote e abra `AndroidApp`.
-2. Execute `Gerar APK Windows.bat`.
-3. O script valida `js/sync-config.js`, copia os arquivos atuais para os assets Android e verifica a configuração.
-4. Se necessário, a primeira execução prepara o Gradle Wrapper 8.13.
-5. O APK de depuração estará em `AndroidApp\app\build\outputs\apk\debug\CRF 2.8.0.apk`.
+Execute Gerar APK Windows.bat para uma compilação comum. O APK será criado em app/build/outputs/apk/debug/CRF 2.9.0.apk.
 
-A variante gerada por este script é `debug`, assinada com chave de depuração do ambiente de compilação. A assinatura gerada em outro computador pode ser diferente da assinatura de um APK anterior; faça backup antes de considerar desinstalar uma versão existente.
-
-## Abrir no Android Studio
-
-1. Execute `Preparar Gradle.bat` uma vez, se o wrapper ainda não existir.
-2. No Android Studio, use **Open** e selecione a pasta `AndroidApp`.
-3. Aguarde a sincronização do Gradle e use **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
+A variante gerada é debug e usa a chave local do ambiente. Um APK compilado em outro computador pode ter assinatura diferente. Nunca compartilhe o arquivo .android/debug.keystore publicamente.
 
 ## Componentes
 
-- `app/src/main/assets/www/`: cópia offline da interface Web.
-- `app/src/main/java/br/com/csl/superligafc/MainActivity.java`: WebView e integração com arquivos.
-- `app/src/main/res/`: tema e ícones.
-- `app/build.gradle`: configuração do APK.
-- `gradle/wrapper/gradle-wrapper.properties`: Gradle 8.13.
+- app/src/main/assets/www/: cópia local da interface Web.
+- app/src/main/java/br/com/csl/superligafc/MainActivity.java: WebView e integração com arquivos.
+- app/src/main/java/br/com/csl/superligafc/WebAssetUpdater.java: verificação, download, SHA-256, extração segura e ativação das atualizações Web.
+- app/build.gradle: configuração do APK.
+- gradle/wrapper/gradle-wrapper.properties: Gradle 8.13.
 
-## Supabase
-
-O chat privado dos jogadores usa `public.crf_player_chat`, com RLS: somente contas com vínculo de jogador aprovado podem ler e enviar mensagens. A migração `crf_2_8_0_chat_jogadores` foi aplicada e verificada no projeto CRF conectado. O chat usa atualização periódica como alternativa de sincronização; publicações Realtime existentes continuam independentes. Faça backup antes de atualizar e confirme que todos os aparelhos usam a mesma versão do aplicativo.
+O atualizador não altera tabelas, autenticação, políticas RLS ou chaves do Supabase.
