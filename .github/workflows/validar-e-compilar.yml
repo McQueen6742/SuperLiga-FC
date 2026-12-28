@@ -46,6 +46,34 @@ jobs:
         run: node tests/test-season-transition.js
       - name: Revisão estática de segurança
         run: node tests/security-review.js
+      - name: Gerar pacote Web interno do Windows para validar integridade
+        shell: bash
+        run: |
+          mkdir -p WindowsApp/Assets
+          rm -f WindowsApp/Assets/site.bundle.zip
+          zip -qr WindowsApp/Assets/site.bundle.zip index.html css js images
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const crypto = require('node:crypto');
+          const root = process.cwd();
+          const files = [];
+          function walk(dir) {
+            for (const entry of fs.readdirSync(path.join(root, dir), {withFileTypes:true})) {
+              const rel = path.posix.join(dir, entry.name);
+              if (entry.isDirectory()) walk(rel);
+              else if (entry.isFile()) files.push(rel);
+            }
+          }
+          for (const item of ['index.html','css','js','images']) {
+            if (fs.statSync(item).isDirectory()) walk(item);
+            else files.push(item);
+          }
+          const manifest = files.sort().map(rel => rel + '|' + crypto.createHash('sha256').update(fs.readFileSync(rel)).digest('hex')).join('\\n');
+          const fingerprint = crypto.createHash('sha256').update(manifest).digest('hex');
+          fs.writeFileSync('WindowsApp/Assets/site.bundle.sha256', fingerprint + '\\n', 'ascii');
+          console.log('Bundle Web do Windows recriado; SHA-256:', fingerprint);
+          NODE
       - name: Consistência Web, Android e Windows
         run: node tests/package-consistency.js
 
