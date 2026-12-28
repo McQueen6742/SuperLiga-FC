@@ -119,13 +119,33 @@ jobs:
           test -n "$VERSION"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          echo "folder=CRF $VERSION" >> "$GITHUB_OUTPUT"
           echo "archive=CRF $VERSION - Projeto Completo.zip" >> "$GITHUB_OUTPUT"
-      - name: Criar ZIP completo do projeto
+      - name: Criar ZIP completo dentro de uma única pasta
         shell: bash
         run: |
-          zip -qr "${{ steps.version.outputs.archive }}" . \
-            -x '.git/*' '**/build/*' '**/bin/*' '**/obj/*' '**/dist/*' '**/Releases/*' '**/Output/*' '**/.gradle/*' 'AndroidApp/local.properties' 'WindowsApp/Assets/site.bundle.zip' 'WindowsApp/Assets/site.bundle.sha256'
-          unzip -t "${{ steps.version.outputs.archive }}"
+          FOLDER="${{ steps.version.outputs.folder }}"
+          ARCHIVE="${{ steps.version.outputs.archive }}"
+          STAGING_DIR="$RUNNER_TEMP/$FOLDER"
+          mkdir -p "$STAGING_DIR"
+          rsync -a \
+            --exclude='.git/' \
+            --exclude='**/build/' \
+            --exclude='**/bin/' \
+            --exclude='**/obj/' \
+            --exclude='**/dist/' \
+            --exclude='**/Releases/' \
+            --exclude='**/Output/' \
+            --exclude='**/.gradle/' \
+            --exclude='AndroidApp/local.properties' \
+            --exclude='WindowsApp/Assets/site.bundle.zip' \
+            --exclude='WindowsApp/Assets/site.bundle.sha256' \
+            ./ "$STAGING_DIR/"
+          (cd "$RUNNER_TEMP" && zip -qr "$GITHUB_WORKSPACE/$ARCHIVE" "$FOLDER")
+          unzip -t "$ARCHIVE"
+          unzip -Z1 "$ARCHIVE" | awk -v prefix="$FOLDER/" 'index($0, prefix) != 1 { exit 1 } END { if (NR == 0) exit 1 }'
+          unzip -Z1 "$ARCHIVE" | grep -Fx "$FOLDER/Instalar CRF Windows.bat"
+          unzip -Z1 "$ARCHIVE" | grep -Fx "$FOLDER/AndroidApp/Gerar APK Windows.bat"
       - uses: actions/upload-artifact@v4
         with:
           name: CRF ${{ steps.version.outputs.version }} - Projeto Completo
