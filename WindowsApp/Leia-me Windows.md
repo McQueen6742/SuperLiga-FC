@@ -1,29 +1,22 @@
-# CRF — aplicativo Windows 2.8.0
+# CRF — aplicativo Windows 2.9.1
 
-## Instalação recomendada
+## Instalação pelo ZIP
 
-Baixe o instalador oficial **CRF.ConfederacaoReinaldo-Setup.exe** na página:
+1. Baixe e extraia o ZIP completo da CRF.
+2. Na pasta principal, execute `Instalar CRF Windows.bat`.
+3. O assistente verifica os requisitos, permite escolher a pasta de instalação e configurar atalhos.
+4. Ele compila a CRF localmente e instala `SuperLigaFC.exe` no destino escolhido.
 
-https://github.com/McQueen6742/SuperLiga-FC/releases/latest
-
-Execute o Setup uma vez. A instalação é por usuário e não exige permissões de administrador. O Velopack cria os atalhos da Área de Trabalho e do Menu Iniciar. Depois disso, a própria CRF verifica atualizações, baixa somente os pacotes necessários quando há uma atualização incremental disponível e pede para reiniciar quando o pacote estiver pronto. Se a atualização não for aplicada imediatamente, será aplicada automaticamente na próxima abertura.
-
-Na primeira migração a partir do instalador antigo, é necessário executar esse novo Setup uma única vez. A sessão e os dados locais do WebView2 são mantidos em `%LOCALAPPDATA%\CSL\SuperLigaFC\WebView2Profile`, fora da pasta substituída pelo atualizador.
+A instalação é por usuário e não exige privilégios de administrador. O assistente usa o SDK .NET 8 para compilar e o Microsoft Edge WebView2 Runtime para executar a interface. O perfil do WebView2 e os dados ficam em `%LOCALAPPDATA%\CSL\SuperLigaFC\WebView2Profile`, fora da pasta substituída durante a instalação.
 
 ## Requisitos
-
 - Windows 10 ou 11 de 64 bits.
+- SDK .NET 8.
 - Microsoft Edge WebView2 Runtime.
-- Internet para consultar e baixar atualizações.
+- Internet na primeira compilação para restaurar o pacote WebView2 pelo NuGet.
 
-O aplicativo continua abrindo normalmente quando a consulta de atualização falha ou não há conexão. As verificações são limitadas a uma por intervalo de 12 horas.
+## Atualizações
+Não há atualização automática. Para atualizar, extraia o ZIP da nova versão e execute `Instalar CRF Windows.bat` novamente. O assistente recompila e substitui o aplicativo; o perfil WebView2 continua separado da pasta de instalação.
 
-## Compilação a partir do código-fonte
-
-O projeto está em `WindowsApp/` e usa .NET 8, WebView2 e Velopack. Para gerar uma publicação local, execute `WindowsApp/build-windows.bat` em um computador Windows com o SDK .NET 8. O instalador gerado fica em `WindowsApp/dist/Releases/`.
-
-O bundle do site é gerado/validado por `WindowsApp/Update-SiteBundle.ps1`. Em tempo de execução, o aplicativo compara o fingerprint embutido com o pacote já extraído e só substitui `wwwroot` quando os arquivos do site mudam. O perfil WebView2 nunca fica na pasta versionada do instalador.
-
-## Publicação automática
-
-Ao atualizar a versão `<Version>` em `SuperLigaFC.Windows.csproj` e enviar a mudança para `main`, o GitHub Actions compila o Windows, gera o instalador Velopack, prepara pacote delta com base na publicação estável anterior e cria uma publicação em GitHub Releases. O job usa `GITHUB_TOKEN`; não é necessário cadastrar segredo ou contratar hospedagem.
+## Compilação manual
+Execute `WindowsApp/build-windows.bat`. O arquivo compilado será criado em `WindowsApp/dist/SuperLigaFC.exe`. O bundle do site é gerado e validado por `WindowsApp/Update-SiteBundle.ps1`.
