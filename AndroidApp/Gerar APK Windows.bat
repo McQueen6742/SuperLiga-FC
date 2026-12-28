@@ -1,13 +1,13 @@
 @echo off
 setlocal EnableExtensions
 cd /d "%~dp0"
-title CRF 2.9.0 - Construtor Android
+title CRF 2.9.1 - Construtor Android
 color 0A
 mode con cols=84 lines=34 >nul 2>nul
 cls
 
 echo ==================================================
-echo       CRF ^| CONSTRUTOR APK 2.9.0
+echo       CRF ^| CONSTRUTOR APK 2.9.1
 echo ==================================================
 echo  O assistente confere o ambiente, sincroniza os arquivos Web e valida o APK.
 echo.
@@ -109,7 +109,7 @@ if errorlevel 1 (
 )
 
 set "APK_ORIGINAL=app\build\outputs\apk\debug\app-debug.apk"
-set "APK=app\build\outputs\apk\debug\CRF 2.9.0.apk"
+set "APK=app\build\outputs\apk\debug\CRF 2.9.1.apk"
 if not exist "%APK_ORIGINAL%" (
   echo ERRO: o Gradle terminou, mas o APK nao foi encontrado.
   pause
@@ -136,7 +136,7 @@ echo ==================================================
 echo APK GERADO E CONFERIDO COM SUCESSO!
 echo ==================================================
 echo Arquivo: %APK%
-echo Versao: 2.9.0 - codigo 37
+echo Versao: 2.9.1 - codigo 38
 echo.
 for %%F in ("%APK%") do echo Tamanho: %%~zF bytes
 certutil -hashfile "%APK%" SHA256

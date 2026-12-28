@@ -1,26 +1,31 @@
 # CRF — Confederação Reinaldo de Futebol
 
-## Versão 2.9.0 · atualização automática multiplataforma
+## Versão 2.9.1 · pacote ZIP tradicional
 
-A 2.9.0 mantém a interface CRF 2.8.0 e adiciona os atualizadores para Windows e Android. No Android, a interface Web pode ser atualizada em segundo plano por um pacote menor, validado por SHA-256 e ativado na próxima abertura.
+A 2.9.1 retorna ao método de instalação por pacote completo: não há atualizador automático do Windows nem atualização Web automática no Android. Baixe e extraia o único ZIP do projeto; use o assistente Windows ou gere o APK localmente.
 
 ### Windows
-- Instalador oficial: **CRFInstaller.exe**, disponível em [GitHub Releases](https://github.com/McQueen6742/SuperLiga-FC/releases/latest).
-- Após a primeira instalação, o Velopack consulta novas versões e usa pacotes delta quando disponíveis.
-- O perfil WebView2 e os dados locais ficam fora da pasta substituída durante atualizações.
+1. Extraia o ZIP completo em uma pasta do notebook.
+2. Execute **Instalar CRF Windows.bat** na pasta principal.
+3. O assistente compila o aplicativo com o SDK .NET 8, permite escolher a pasta e criar atalhos.
+4. A CRF instalada abre normalmente; para receber uma versão futura, baixe o novo ZIP e execute o assistente novamente.
+
+Requisitos: Windows 10/11 de 64 bits, SDK .NET 8 e Microsoft Edge WebView2 Runtime. A instalação é por usuário e não exige permissões de administrador. Os dados do WebView2 ficam em `%LOCALAPPDATA%\CSL\SuperLigaFC\WebView2Profile`, fora da pasta do aplicativo.
 
 ### Android
-- Versão do aplicativo: `versionCode` 37, `versionName` 2.9.0.
-- A CRF verifica o manifesto crf-android-update.json publicado no GitHub Releases.
-- Alterações de HTML, CSS, JavaScript e imagens são baixadas automaticamente, verificadas por SHA-256 e ativadas na próxima abertura.
-- Mudanças no código nativo Android ainda exigem um APK novo e a confirmação do instalador do Android.
+- `versionCode`: 38; `versionName`: 2.9.1.
+- Extraia o ZIP e execute `AndroidApp\Gerar APK Windows.bat` no notebook com JDK 17 e Android SDK Platform 36 / Build-Tools 36.0.0.
+- O script copia os arquivos Web atuais para os assets do APK, compila e valida o arquivo `CRF 2.9.1.apk`.
+- Transfira o APK ao celular e instale a atualização. Para atualizar por cima, compile no mesmo notebook/ambiente que assinou a instalação atual. Se o Android informar conflito de assinatura, cancele; não desinstale antes de fazer backup.
 
-### Primeira instalação do atualizador Android
-Extraia o ZIP completo 2.9.0 no mesmo notebook usado para compilar o APK atualmente instalado e execute `AndroidApp/Atualizar CRF Android.bat`. O script exige a chave local `.android/debug.keystore` e não cria uma chave substituta. Transfira o APK resultante ao celular e escolha **Atualizar**. Nunca desinstale a versão existente por causa de um conflito de assinatura; cancele e faça backup.
+### Distribuição
+O pacote distribuído é **um único ZIP completo do projeto**. APK, EXE de execução e outros binários não são publicados separadamente; são gerados localmente pelos scripts incluídos. As atualizações são manuais: cada nova versão exige baixar e instalar o novo pacote correspondente.
 
 ### Projeto e dados
 - Web: `index.html`, `css/`, `js/` e `images/`.
-- Android: `AndroidApp/`, Java 17 e Android SDK 36.
-- Windows: `WindowsApp/`, .NET 8, WebView2 e Velopack.
-- Supabase: o atualizador não altera tabelas, autenticação, RLS ou chaves do projeto.
-- Migrações e relatórios: `supabase/` e `Documentação/`.
+- Android: `AndroidApp/`.
+- Windows: `WindowsApp/`.
+- Supabase e migrações: `supabase/`.
+- Testes e documentação: `tests/` e `Documentação/`.
+
+A 2.9.1 não altera tabelas, autenticação, políticas RLS, chaves ou configurações do Supabase.

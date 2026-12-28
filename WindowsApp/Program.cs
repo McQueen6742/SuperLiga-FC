@@ -2,14 +2,11 @@ using System;
 using System.Drawing;
 using System.IO;
 using System.IO.Compression;
-using System.Globalization;
 using System.Reflection;
 using System.Threading.Tasks;
 using System.Text;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
-using Velopack;
-using Velopack.Sources;
 using Microsoft.Web.WebView2.WinForms;
 
 namespace SuperLigaFC.WindowsApp;
@@ -19,8 +16,6 @@ internal static class Program
     [STAThread]
     private static void Main()
     {
-        // Deve ser a primeira chamada: trata os hooks de instalação/atualização do Velopack.
-        VelopackApp.Build().Run();
         ApplicationConfiguration.Initialize();
         Application.Run(new MainForm());
     }
@@ -41,12 +36,7 @@ internal sealed class MainForm : Form
         BackColor = Color.FromArgb(9, 9, 13);
         Icon = LoadApplicationIcon();
         Controls.Add(browser);
-        Shown += async (_, _) =>
-        {
-            await InitializeBrowserAsync();
-            if (!allowClose && !IsDisposed)
-                _ = CheckForUpdatesAsync();
-        };
+        Shown += async (_, _) => await InitializeBrowserAsync();
         FormClosing += ConfirmClose;
     }
 
@@ -73,7 +63,7 @@ internal sealed class MainForm : Form
             string siteRoot = Path.Combine(appRoot, "wwwroot");
             string profileRoot = Path.Combine(appRoot, "WebView2Profile");
             Directory.CreateDirectory(appRoot);
-            // O perfil WebView2 e os dados ficam fora da pasta versionada do Velopack.
+            // O perfil WebView2 e os dados ficam em uma pasta persistente do usuário, fora da instalação.
             // O site só é extraído novamente quando o fingerprint do pacote muda.
             ExtractSiteBundleIfChanged(siteRoot);
 
@@ -137,73 +127,6 @@ internal sealed class MainForm : Form
         }
     }
 
-    private async Task CheckForUpdatesAsync()
-    {
-        string appRoot = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "CSL", "SuperLigaFC");
-        string lastCheckPath = Path.Combine(appRoot, "update-check.utc");
-
-        try
-        {
-            Directory.CreateDirectory(appRoot);
-            if (File.Exists(lastCheckPath) &&
-                DateTime.TryParse(File.ReadAllText(lastCheckPath), CultureInfo.InvariantCulture,
-                    DateTimeStyles.RoundtripKind, out DateTime lastCheck) &&
-                DateTime.UtcNow - lastCheck.ToUniversalTime() < TimeSpan.FromHours(12))
-            {
-                return;
-            }
-
-            var source = new GithubSource(
-                "https://github.com/McQueen6742/SuperLiga-FC",
-                accessToken: null,
-                prerelease: false);
-            var manager = new UpdateManager(source);
-            if (!manager.IsInstalled) return;
-
-            var update = await manager.CheckForUpdatesAsync();
-
-            if (update is null)
-            {
-                File.WriteAllText(lastCheckPath, DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture));
-                return;
-            }
-
-            await manager.DownloadUpdatesAsync(update);
-            File.WriteAllText(lastCheckPath, DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture));
-
-            if (IsDisposed || !Visible) return;
-
-            var answer = MessageBox.Show(
-                this,
-                "Uma atualização da CRF foi baixada e está pronta.\n\n" +
-                "Deseja reiniciar agora para concluir a instalação?\n" +
-                "Se escolher Não, a atualização será aplicada automaticamente na próxima vez que abrir a CRF.",
-                "CRF — Atualização pronta",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Information);
-
-            if (answer == DialogResult.Yes)
-            {
-                allowClose = true;
-                manager.ApplyUpdatesAndRestart(update);
-            }
-        }
-        catch (Exception ex)
-        {
-            // Uma falha de internet/consulta nunca deve impedir a abertura da CRF.
-            try
-            {
-                string logDirectory = Path.Combine(appRoot, "Logs");
-                Directory.CreateDirectory(logDirectory);
-                File.AppendAllText(
-                    Path.Combine(logDirectory, "updates.log"),
-                    $"[{DateTime.Now:O}] {ex.GetType().Name}: {ex.Message}{Environment.NewLine}");
-            }
-            catch { }
-        }
-    }
 
     private void ConfirmClose(object? sender, FormClosingEventArgs e)
     {

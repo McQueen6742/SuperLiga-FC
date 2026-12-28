@@ -1,6 +1,8 @@
-## CRF Windows 2.8.0
+CRF 2.9.1 — PACOTE ZIP TRADICIONAL
 
-- Primeira publicação do instalador com Velopack e atualização automática.
-- Atualizações incrementais por pacotes delta quando disponíveis, com fallback para o pacote completo.
-- Sessão WebView2 e dados locais preservados fora da pasta substituída durante atualizações.
-- Bundle do site extraído somente quando o fingerprint muda.
+- Removida a atualização automática do aplicativo Windows.
+- Removida a geração e publicação de Setup/EXE de instalação e pacotes delta.
+- Restaurado o assistente gráfico Instalar CRF Windows.bat, que compila e instala a partir do ZIP.
+- Removida a atualização Web automática no Android.
+- Restaurado o fluxo AndroidApp/Gerar APK Windows.bat para gerar o APK localmente.
+- O GitHub publica somente o ZIP completo do projeto.

@@ -1,21 +1,28 @@
 @echo off
-rem Assistente-Instalacao.ps1 foi substituido pelo Setup Velopack oficial em GitHub Releases.
 setlocal EnableExtensions
+cd /d "%~dp0"
 chcp 65001 >nul
-title CRF 2.8.0 - Instalador oficial
+title CRF 2.9.1 - Instalação Windows
 color 0A
 cls
 echo.
 echo  +---------------------------------------------------------------+
 echo  ^|            CRF - CONFEDERACAO REINALDO DE FUTEBOL              ^|
-echo  ^|                    INSTALADOR OFICIAL                         ^|
+echo  ^|                 ASSISTENTE DE INSTALACAO 2.9.1                ^|
 echo  +---------------------------------------------------------------+
 echo.
-echo  Abrindo a pagina da versao oficial da CRF para Windows...
-echo  Baixe o arquivo de instalacao (Setup.exe) mais recente.
+echo  Abrindo o assistente de instalacao a partir deste pacote ZIP...
 echo.
-start "" "https://github.com/McQueen6742/SuperLiga-FC/releases/latest"
-echo  Depois de instalar uma vez, a CRF verificara as atualizacoes sozinha.
-echo.
-if not defined CRF_NO_PAUSE pause
+if not exist "%~dp0WindowsApp\Assistente-Instalacao.ps1" (
+  echo ERRO: arquivo do assistente nao encontrado.
+  pause
+  exit /b 1
+)
+powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File "%~dp0WindowsApp\Assistente-Instalacao.ps1"
+if errorlevel 1 (
+  echo.
+  echo O assistente foi encerrado com erro. Confira os requisitos indicados.
+  pause
+  exit /b 1
+)
 exit /b 0
