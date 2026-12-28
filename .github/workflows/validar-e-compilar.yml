@@ -1,4 +1,4 @@
-name: Validar e publicar CRF 2.9.0
+name: Validar e publicar CRF 2.9.1
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   validar:
-    name: Testes automatizados
+    name: Testes automatizados e consistência
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,8 +33,8 @@ jobs:
           node tests/test-cloud-snapshots.js
           node tests/test-season-transition.js
           node tests/security-review.js
-          node tests/test-windows-updater.js
-      - name: Gerar bundle e fingerprint do site
+          node tests/test-windows-package.js
+      - name: Gerar bundle e fingerprint do site para os testes
         shell: bash
         run: |
           mkdir -p WindowsApp/Assets
@@ -63,7 +63,7 @@ jobs:
         run: node tests/package-consistency.js
 
   validar-android:
-    name: Compilar Android e validar o atualizador
+    name: Compilar APK Android (validação)
     needs: validar
     runs-on: ubuntu-latest
     steps:
@@ -83,171 +83,66 @@ jobs:
       - name: Compilar APK de validação
         run: gradle --no-daemon --max-workers=2 -p AndroidApp assembleDebug
 
-  pacote-completo:
-    name: Gerar ZIP do projeto completo
-    needs: [validar, validar-android]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Compactar fontes
-        run: zip -qr 'CRF 2.9.0 - Projeto Completo.zip' . -x '.git/*' '**/build/*' '**/bin/*' '**/obj/*' '**/dist/*' '**/Releases/*' '**/Output/*' '**/.gradle/*' 'AndroidApp/local.properties'
-      - uses: actions/upload-artifact@v4
-        with:
-          name: CRF 2.9.0 - Projeto Completo
-          path: CRF 2.9.0 - Projeto Completo.zip
-
-  publicar-windows:
-    name: Publicar Windows e atualização Web Android
-    needs: [validar, validar-android, pacote-completo]
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+  validar-windows:
+    name: Validar compilação Windows
+    needs: validar
     runs-on: windows-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - name: Ler versão e verificar se já foi publicada
-        id: release
-        shell: pwsh
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          [xml]$project = Get-Content -Raw 'WindowsApp/SuperLigaFC.Windows.csproj'
-          $version = $project.SelectSingleNode('/Project/PropertyGroup/Version').InnerText.Trim()
-          $tag = "v$version"
-          $headers = @{
-            Authorization = "Bearer $env:GITHUB_TOKEN"
-            Accept = "application/vnd.github+json"
-            "X-GitHub-Api-Version" = "2022-11-28"
-          }
-          "version=$version" >> $env:GITHUB_OUTPUT
-          "tag=$tag" >> $env:GITHUB_OUTPUT
-
-          try {
-            Invoke-RestMethod -Method Get -Uri "https://api.github.com/repos/$env:GITHUB_REPOSITORY/releases/tags/$tag" -Headers $headers | Out-Null
-            "skip=true" >> $env:GITHUB_OUTPUT
-          } catch {
-            $status = 0
-            if ($_.Exception.Response -and $_.Exception.Response.StatusCode) {
-              $status = [int]$_.Exception.Response.StatusCode
-            }
-            if ($status -ne 404) { throw }
-            "skip=false" >> $env:GITHUB_OUTPUT
-          }
-
-          $releases = @(Invoke-RestMethod -Method Get -Uri "https://api.github.com/repos/$env:GITHUB_REPOSITORY/releases?per_page=1" -Headers $headers)
-          if ($releases.Count -gt 0) { "has_previous_release=true" >> $env:GITHUB_OUTPUT }
-          else { "has_previous_release=false" >> $env:GITHUB_OUTPUT }
-      - name: Disponibilizar ferramentas .NET
-        if: steps.release.outputs.skip != 'true'
-        shell: pwsh
-        run: |
-          "$env:USERPROFILE\.dotnet\tools" >> $env:GITHUB_PATH
-      - name: Instalar Velopack CLI
-        if: steps.release.outputs.skip != 'true'
-        run: dotnet tool install --global vpk --version 1.2.161
-      - name: Atualizar bundle Web
-        if: steps.release.outputs.skip != 'true'
+      - name: Gerar bundle do site
         shell: pwsh
         run: ./WindowsApp/Update-SiteBundle.ps1
-      - name: Recuperar release anterior para criar delta
-        if: steps.release.outputs.skip != 'true' && steps.release.outputs.has_previous_release == 'true'
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $latest = gh release list --repo $env:GITHUB_REPOSITORY --limit 1 --json tagName | ConvertFrom-Json
-          if ($latest -and @($latest).Count -gt 0) {
-            vpk download github --repoUrl "https://github.com/$env:GITHUB_REPOSITORY" --outputDir Releases --channel win --token $env:GH_TOKEN
-            if ($LASTEXITCODE -ne 0) { throw 'Falha ao baixar a versão publicada anteriormente.' }
-          }
-      - name: Compilar aplicativo Windows
-        if: steps.release.outputs.skip != 'true'
+      - name: Compilar aplicativo Windows sem empacotar instalador
         shell: pwsh
         run: |
           dotnet publish WindowsApp/SuperLigaFC.Windows.csproj -c Release -r win-x64 --self-contained true -o "$env:RUNNER_TEMP\crf-publish"
           if ($LASTEXITCODE -ne 0) { throw 'A compilação .NET falhou.' }
-      - name: Gerar Setup e pacotes delta
-        if: steps.release.outputs.skip != 'true'
-        shell: pwsh
+          if (-not (Test-Path -LiteralPath (Join-Path $env:RUNNER_TEMP 'crf-publish\SuperLigaFC.exe'))) { throw 'SuperLigaFC.exe não foi gerado.' }
+
+  pacote-completo:
+    name: Gerar e publicar o único ZIP completo
+    needs: [validar, validar-android, validar-windows]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ler versão e montar nome do pacote
+        id: version
+        shell: bash
         run: |
-          vpk pack --packId CRF.ConfederacaoReinaldo --packVersion '${{ steps.release.outputs.version }}' --packDir "$env:RUNNER_TEMP\crf-publish" --mainExe SuperLigaFC.exe --packTitle CRF --packAuthors CRF --icon WindowsApp/Assets/superliga.ico --outputDir Releases --channel win --shortcuts Desktop,StartMenuRoot --releaseNotes WindowsApp/RELEASE_NOTES.md
-          if ($LASTEXITCODE -ne 0) { throw 'O Velopack não conseguiu gerar os pacotes.' }
-          $setup = Get-ChildItem -Path Releases -Filter '*-Setup.exe' | Select-Object -First 1
-          if (-not $setup) { throw 'O Setup Velopack não foi encontrado para criar CRFInstaller.exe.' }
-          Copy-Item -LiteralPath $setup.FullName -Destination (Join-Path Releases 'CRFInstaller.exe') -Force
-      - name: Publicar em GitHub Releases
-        if: steps.release.outputs.skip != 'true'
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
+          VERSION=$(sed -n 's/.*<Version>\([^<]*\)<\/Version>.*/\1/p' WindowsApp/SuperLigaFC.Windows.csproj | head -n 1)
+          test -n "$VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          echo "archive=CRF $VERSION - Projeto Completo.zip" >> "$GITHUB_OUTPUT"
+      - name: Criar ZIP completo do projeto
+        shell: bash
         run: |
-          vpk upload github --outputDir Releases --channel win --repoUrl "https://github.com/$env:GITHUB_REPOSITORY" --token $env:GH_TOKEN --publish --tag '${{ steps.release.outputs.tag }}' --targetCommitish main --releaseName 'CRF ${{ steps.release.outputs.version }} - Windows'
-          if ($LASTEXITCODE -ne 0) { throw 'A publicação no GitHub Releases falhou.' }
-      - name: Preparar pacote Web atualizável do Android
-        if: steps.release.outputs.skip != 'true'
-        shell: pwsh
-        run: |
-          $version = '${{ steps.release.outputs.version }}'
-          $tag = '${{ steps.release.outputs.tag }}'
-          $root = Join-Path $env:RUNNER_TEMP 'crf-android-ota'
-          $www = Join-Path $root 'www'
-          New-Item -ItemType Directory -Path $www -Force | Out-Null
-          Copy-Item -LiteralPath 'index.html' -Destination (Join-Path $www 'index.html') -Force
-          foreach ($directory in @('css','js','images')) {
-            Copy-Item -LiteralPath $directory -Destination (Join-Path $www $directory) -Recurse -Force
-          }
-          $archiveName = "CRF-Android-Web-$version.zip"
-          $archivePath = Join-Path $env:RUNNER_TEMP $archiveName
-          if (Test-Path -LiteralPath $archivePath) { Remove-Item -LiteralPath $archivePath -Force }
-          Compress-Archive -Path (Join-Path $root 'www') -DestinationPath $archivePath -CompressionLevel Optimal
-          $archive = Get-Item -LiteralPath $archivePath
-          $hash = (Get-FileHash -LiteralPath $archivePath -Algorithm SHA256).Hash.ToLowerInvariant()
-          $manifest = [ordered]@{
-            schema = 1
-            version = $version
-            minNativeVersion = '2.9.0'
-            archiveUrl = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$tag/$archiveName"
-            sha256 = $hash
-            sizeBytes = [long]$archive.Length
-          }
-          $manifestPath = Join-Path $env:RUNNER_TEMP 'crf-android-update.json'
-          $json = $manifest | ConvertTo-Json -Compress
-          [IO.File]::WriteAllText($manifestPath, $json, [Text.UTF8Encoding]::new($false))
-      - name: Anexar pacote Android, manifesto e CRFInstaller
-        if: steps.release.outputs.skip != 'true'
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $tag = '${{ steps.release.outputs.tag }}'
-          gh release upload $tag (Join-Path $env:RUNNER_TEMP 'CRF-Android-Web-${{ steps.release.outputs.version }}.zip') (Join-Path $env:RUNNER_TEMP 'crf-android-update.json') 'Releases/CRFInstaller.exe' --clobber --repo $env:GITHUB_REPOSITORY
-          if ($LASTEXITCODE -ne 0) { throw 'Não foi possível anexar os arquivos da atualização automática.' }
-      - name: Baixar ZIP completo do projeto para a publicação
-        if: steps.release.outputs.skip != 'true'
-        uses: actions/download-artifact@v4
+          zip -qr "${{ steps.version.outputs.archive }}" . \
+            -x '.git/*' '**/build/*' '**/bin/*' '**/obj/*' '**/dist/*' '**/Releases/*' '**/Output/*' '**/.gradle/*' 'AndroidApp/local.properties' 'WindowsApp/Assets/site.bundle.zip' 'WindowsApp/Assets/site.bundle.sha256'
+          unzip -t "${{ steps.version.outputs.archive }}"
+      - uses: actions/upload-artifact@v4
         with:
-          name: CRF 2.9.0 - Projeto Completo
-          path: Projeto
-      - name: Publicar ZIP completo do projeto
-        if: steps.release.outputs.skip != 'true'
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release upload '${{ steps.release.outputs.tag }}' 'Projeto/CRF 2.9.0 - Projeto Completo.zip' --clobber --repo $env:GITHUB_REPOSITORY
-          if ($LASTEXITCODE -ne 0) { throw 'Não foi possível anexar o ZIP completo do projeto.' }
-      - name: Guardar instaladores como artefato
-        if: steps.release.outputs.skip != 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: CRF ${{ steps.release.outputs.version }} - Instalador Windows
-          path: |
-            Releases/*-Setup.exe
-            Releases/CRFInstaller.exe
-            Releases/*-full.nupkg
-            Releases/*-delta.nupkg
-            Releases/releases.win.json
+          name: CRF ${{ steps.version.outputs.version }} - Projeto Completo
+          path: CRF ${{ steps.version.outputs.version }} - Projeto Completo.zip
           if-no-files-found: error
+          retention-days: 30
+      - name: Publicar somente o ZIP em GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          TAG='${{ steps.version.outputs.tag }}'
+          ARCHIVE='${{ steps.version.outputs.archive }}'
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ARCHIVE" --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" "$ARCHIVE" --title "CRF ${{ steps.version.outputs.version }} - Projeto Completo" \
+              --notes "Pacote ZIP completo da CRF ${{ steps.version.outputs.version }}. A instalação do Windows e a geração do APK Android são feitas localmente pelos scripts incluídos. Não há atualizador automático nem instaladores/binários separados." \
+              --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY"
+          fi
