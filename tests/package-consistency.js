@@ -56,7 +56,7 @@ assert.ok(logic.includes('permanentlyDeletedPlayerIds') && logic.includes('perma
 assert.ok(app.includes('Museu interativo CRF') && app.includes('Central da partida'));
 assert.ok(css.includes('.central-match-hero') && css.includes('.museum-hub') && css.includes('.admin-integrity-card'));
 assert.ok(read('Documentação/Histórico de desenvolvimento/REVAMP 2.8.0 COMPLETO.md').includes('Central da Partida'));
-assert.ok(read('README.md').includes('versionCode` 36'),'README não documenta o código de versão Android.');
+assert.ok(read('README.md').includes('versionCode` 37'),'README não documenta o código de versão Android.');
 assert.ok(!fs.existsSync(path.join(root,'images/escudo-crf.png')),'PNG pesado ainda está na pasta de runtime');
 assert.ok(css.includes('--navy:#09090d') && css.includes('--cyan:#ef233c') && css.includes('--gold:#e9bd77'));
 assert.ok(!/#c7e36b|#d5ed91|#071b12|#123b27|#173d29/i.test(css+app),'Sobrou cor verde antiga nos estilos ativos.');
