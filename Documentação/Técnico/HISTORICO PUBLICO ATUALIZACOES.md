@@ -1,5 +1,24 @@
 # Histórico público de atualizações CRF
 
+## 2.9.1 — Retorno ao pacote ZIP completo e instalação manual
+- A distribuição oficial voltou a usar um único ZIP com o projeto completo, reunindo os arquivos do Windows e do Android.
+- No Windows, a instalação é iniciada pelo assistente gráfico aberto por `Instalar CRF Windows.bat`.
+- No Android, o APK é gerado localmente pelo script `AndroidApp/Gerar APK Windows.bat`.
+- Os atualizadores automáticos e os instaladores/binários separados foram removidos; a atualização volta a ser feita manualmente pelo pacote completo.
+
+## 2.9.0 — Atualizações integradas no Windows e Android
+- O Windows recebeu um instalador com atualização automática e suporte a pacotes incrementais, com alternativa ao pacote completo.
+- O Android passou a atualizar os arquivos do conteúdo Web sem exigir a reinstalação do APK.
+- Os dados locais e a sessão WebView eram preservados durante as atualizações.
+
+## 2.8.0 — Revamp CRF, chat exclusivo e temporada de transição
+- A história institucional foi reescrita sem revelar nomes de familiares ou participantes.
+- Foi criado um chat privado, acessível apenas a contas com vínculo de jogador aprovado.
+- A aba Mais foi reorganizada em Comunidade, Memória e Ferramentas adicionais.
+- O elenco temporário ganhou exclusão permanente em duas etapas, com limpeza dos registros associados e preservação dos seis participantes oficiais.
+- A virada de temporada para 2027 passou a seguir a confirmação de resultados oficiais no fim de dezembro de 2026.
+- O visual foi renovado com foco rubro-negro, responsividade e baixo custo de renderização.
+
 ## 2.7.0 — Central da Partida, Museu interativo e desempenho
 - Central da Partida para Copa Reinaldo e SuperLiga, em temporadas atuais e arquivadas, exibindo somente informações oficiais disponíveis.
 - Museu interativo dentro de História das competições CRF, com pesquisa, filtro por edição, títulos, pódios, tabelas e links para as partidas.
@@ -16,8 +35,6 @@
 - Ferramentas administrativas em seção própria da aba Mais e prévia pública que mantém a aba atual.
 
 
-Versão Beta atual: **2.5.1**.
-
 ### 2.5.1 — simulador, perfis e Início temático
 - Simulação mais consistente com o ranking; resultados inesperados menos frequentes em confrontos muito desiguais.
 - Estatísticas da Copa limitadas aos seis participantes oficiais.
@@ -27,4 +44,4 @@ Versão Beta atual: **2.5.1**.
 - Rolagem preservada por aba.
 - Decoração festiva aplicada a toda a página Início.
 
-Versões anteriores: 2.4.0 Beta, 2.3.2, 2.3.1, 2.3.0, 2.2.0, 2.1.0, 2.0.0, 1.9.51, 1.9.5, 1.9.4, 1.9.3, 1.9.2, 1.9.1, 1.9.0, 1.8.0, 1.7.0, 1.6.0, 1.5.0, 1.4.2, 1.4.1, 1.4.0, 1.3.2, 1.3.1, 1.3.0, 1.2.1 e 1.2.0.
+Versões anteriores a 2.5.1: 2.4.0 Beta, 2.3.2, 2.3.1, 2.3.0, 2.2.0, 2.1.0, 2.0.0, 1.9.51, 1.9.5, 1.9.4, 1.9.3, 1.9.2, 1.9.1, 1.9.0, 1.8.0, 1.7.0, 1.6.0, 1.5.0, 1.4.2, 1.4.1, 1.4.0, 1.3.2, 1.3.1, 1.3.0, 1.2.1 e 1.2.0.
