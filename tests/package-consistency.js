@@ -15,7 +15,7 @@ assert.ok(app.includes("var moreToolsExpanded = false;") && app.includes("detail
 assert.ok(app.includes('2.8.0 Beta 1') && app.includes('2.8.0 Beta 2'),'Histórico deve classificar os experimentos como betas da 2.8.0.');
 assert.ok(gradle.includes('versionCode 39') && gradle.includes("versionName '2.8.0'"));
 assert.ok(read('AndroidApp/Leia-me Android PT-BR.md').includes('versionCode`: 39'));
-assert.ok(read('README.md').includes('Versão 2.8.0') && read('README.md').includes('versionCode`: 38'));
+assert.ok(read('README.md').includes('Versão 2.8.0') && read('README.md').includes('versionCode`: 39'));
 assert.ok(read('WindowsApp/SuperLigaFC.Windows.csproj').includes('<Version>2.8.0</Version>'));
 assert.ok(read('WindowsApp/SuperLigaFC.Windows.csproj').includes('<Version>2.8.0</Version>'));
 assert.ok(read('Instalar CRF Windows.bat').includes('Assistente-Instalacao.ps1'),'O launcher Windows precisa abrir o assistente do ZIP.');
@@ -61,7 +61,7 @@ assert.ok(logic.includes('permanentlyDeletedPlayerIds') && logic.includes('perma
 assert.ok(app.includes('Museu interativo CRF') && app.includes('Central da partida'));
 assert.ok(css.includes('.central-match-hero') && css.includes('.museum-hub') && css.includes('.admin-integrity-card'));
 assert.ok(read('Documentação/Histórico de desenvolvimento/REVAMP 2.8.0 COMPLETO.md').includes('Central da Partida'));
-assert.ok(read('README.md').includes('versionCode`: 38'),'README não documenta o código de versão Android 39.');
+assert.ok(read('README.md').includes('versionCode`: 39'),'README não documenta o código de versão Android 39.');
 assert.ok(!fs.existsSync(path.join(root,'images/escudo-crf.png')),'PNG pesado ainda está na pasta de runtime');
 assert.ok(css.includes('--navy:#09090d') && css.includes('--cyan:#ef233c') && css.includes('--gold:#e9bd77'));
 assert.ok(!/#c7e36b|#d5ed91|#071b12|#123b27|#173d29/i.test(css+app),'Sobrou cor verde antiga nos estilos ativos.');
