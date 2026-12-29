@@ -58,7 +58,7 @@ same('js/cloud-sync.js','AndroidApp/app/src/main/assets/www/js/cloud-sync.js','c
 assert.ok(logic.includes('permanentlyDeletedPlayerIds') && logic.includes('permanentlyDeleteSuperligaPlayer'));
 assert.ok(app.includes('Museu interativo CRF') && app.includes('Central da partida'));
 assert.ok(css.includes('.central-match-hero') && css.includes('.museum-hub') && css.includes('.admin-integrity-card'));
-assert.ok(read('Documentação/Histórico de desenvolvimento/REVAMP 2.9.1 COMPLETO.md').includes('Central da Partida'));
+assert.ok(read('Documentação/Histórico de desenvolvimento/REVAMP 2.8.0 COMPLETO.md').includes('Central da Partida'));
 assert.ok(read('README.md').includes('versionCode`: 38'),'README não documenta o código de versão Android 38.');
 assert.ok(!fs.existsSync(path.join(root,'images/escudo-crf.png')),'PNG pesado ainda está na pasta de runtime');
 assert.ok(css.includes('--navy:#09090d') && css.includes('--cyan:#ef233c') && css.includes('--gold:#e9bd77'));
