@@ -10,7 +10,7 @@ const same = (a,b,label) => assert.deepEqual(fs.readFileSync(path.join(root,a)),
 
 const html=read('index.html'),app=read('js/app.js'),logic=read('js/logic.js'),css=read('css/style.css'),gradle=read('AndroidApp/app/build.gradle');
 assert.ok(html.includes('application-version" content="2.9.1"'));
-assert.ok(html.includes('Edição 2.8.0') && html.includes('app.js?v=2.8.0') && html.includes('Dados v7'));
+assert.ok(html.includes('Edição 2.9.1') && html.includes('app.js?v=2.9.1') && html.includes('Dados v7'));
 assert.ok(gradle.includes('versionCode 38') && gradle.includes("versionName '2.9.1'"));
 assert.ok(read('AndroidApp/Leia-me Android PT-BR.md').includes('versionCode`: 38'));
 assert.ok(read('README.md').includes('Versão 2.9.1') && read('README.md').includes('versionCode`: 38'));
@@ -58,7 +58,7 @@ same('js/cloud-sync.js','AndroidApp/app/src/main/assets/www/js/cloud-sync.js','c
 assert.ok(logic.includes('permanentlyDeletedPlayerIds') && logic.includes('permanentlyDeleteSuperligaPlayer'));
 assert.ok(app.includes('Museu interativo CRF') && app.includes('Central da partida'));
 assert.ok(css.includes('.central-match-hero') && css.includes('.museum-hub') && css.includes('.admin-integrity-card'));
-assert.ok(read('Documentação/Histórico de desenvolvimento/REVAMP 2.8.0 COMPLETO.md').includes('Central da Partida'));
+assert.ok(read('Documentação/Histórico de desenvolvimento/REVAMP 2.9.1 COMPLETO.md').includes('Central da Partida'));
 assert.ok(read('README.md').includes('versionCode`: 38'),'README não documenta o código de versão Android 38.');
 assert.ok(!fs.existsSync(path.join(root,'images/escudo-crf.png')),'PNG pesado ainda está na pasta de runtime');
 assert.ok(css.includes('--navy:#09090d') && css.includes('--cyan:#ef233c') && css.includes('--gold:#e9bd77'));
