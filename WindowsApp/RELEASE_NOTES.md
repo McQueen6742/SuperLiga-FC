@@ -1,4 +1,4 @@
-CRF 2.9.1 — PACOTE ZIP TRADICIONAL
+CRF 2.8.0 — PACOTE ZIP TRADICIONAL
 
 - Removida a atualização automática do aplicativo Windows.
 - Removida a geração e publicação de Setup/EXE de instalação e pacotes delta.

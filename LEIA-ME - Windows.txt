@@ -1,4 +1,4 @@
-CRF 2.9.1 — INSTALAÇÃO PELO PACOTE ZIP
+CRF 2.8.0 — INSTALAÇÃO PELO PACOTE ZIP
 
 1. Extraia o ZIP completo da CRF.
 2. Execute Instalar CRF Windows.bat na pasta principal.

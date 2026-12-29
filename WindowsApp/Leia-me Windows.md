@@ -1,4 +1,4 @@
-# CRF — aplicativo Windows 2.9.1
+# CRF — aplicativo Windows 2.8.0
 
 ## Instalação pelo ZIP
 

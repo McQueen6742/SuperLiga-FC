@@ -1,4 +1,4 @@
-# CRF 2.9.1 — pacote ZIP completo
+# CRF 2.8.0 — pacote ZIP completo
 
 ## Qual arquivo eu abro?
 
@@ -14,7 +14,7 @@ Para Android, abra a pasta **AndroidApp** e execute **Gerar APK Windows.bat**. O
 - Internet durante a primeira compilação para restaurar dependências.
 
 ## Instalação e atualização
-A CRF volta ao modelo de pacote ZIP completo. Não há instalador executável separado, atualizador Velopack ou atualização Web automática no Android. Para atualizar, baixe o ZIP da nova versão e repita o procedimento de compilação/instalação no Windows e no Android.
+A edição estável CRF 2.8.0 usa o modelo de pacote ZIP completo. Não há instalador executável separado, atualizador Velopack ou atualização Web automática no Android. Para atualizar, baixe o ZIP da nova versão e repita o procedimento de compilação/instalação no Windows e no Android.
 
 A instalação Windows é por usuário e preserva o perfil WebView2 em `%LOCALAPPDATA%\CSL\SuperLigaFC\WebView2Profile`. Para atualizar o Android por cima, use o mesmo ambiente/chave de depuração que assinou o APK instalado; em caso de conflito de assinatura, cancele e faça backup antes de qualquer desinstalação.
 

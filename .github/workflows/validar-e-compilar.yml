@@ -1,4 +1,4 @@
-name: Validar e publicar CRF 2.9.1
+name: Validar e empacotar CRF 2.8.0
 
 on:
   push:
@@ -152,7 +152,7 @@ jobs:
           path: CRF ${{ steps.version.outputs.version }} - Projeto Completo.zip
           if-no-files-found: error
           retention-days: 30
-      - name: Publicar somente o ZIP em GitHub Releases
+      - name: Publicar ZIP apenas se a tag ainda não existir
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -160,7 +160,7 @@ jobs:
           TAG='${{ steps.version.outputs.tag }}'
           ARCHIVE='${{ steps.version.outputs.archive }}'
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$ARCHIVE" --clobber --repo "$GITHUB_REPOSITORY"
+            echo "A tag $TAG já pertence a um registro histórico anterior. O ZIP validado será publicado como artefato do Actions, sem sobrescrever a release histórica nem deixar binários antigos misturados."
           else
             gh release create "$TAG" "$ARCHIVE" --title "CRF ${{ steps.version.outputs.version }} - Projeto Completo" \
               --notes "Pacote ZIP completo da CRF ${{ steps.version.outputs.version }}. A instalação do Windows e a geração do APK Android são feitas localmente pelos scripts incluídos. Não há atualizador automático nem instaladores/binários separados." \

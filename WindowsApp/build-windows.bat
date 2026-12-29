@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions
 cd /d "%~dp0"
-title CRF 2.9.1 - Compilacao Windows
+title CRF 2.8.0 - Compilacao Windows
 color 0A
 mode con cols=92 lines=34 >nul 2>nul
 cls
@@ -67,7 +67,7 @@ exit /b 1
 echo.
 echo  +----------------------------------------------------------------------------------+
 echo  ^|                         CRF  -  CONFEDERACAO REINALDO                           ^|
-echo  ^|                         COMPILACAO WINDOWS  /  2.9.1                            ^|
+echo  ^|                         COMPILACAO WINDOWS  /  2.8.0                            ^|
 echo  +----------------------------------------------------------------------------------+
 echo.
 exit /b 0
