@@ -1,23 +1,25 @@
 # Histórico público de atualizações CRF
 
-## 2.9.1 — Retorno ao pacote ZIP completo e instalação manual
-- A distribuição oficial voltou a usar um único ZIP com o projeto completo, reunindo os arquivos do Windows e do Android.
-- No Windows, a instalação é iniciada pelo assistente gráfico aberto por `Instalar CRF Windows.bat`.
-- No Android, o APK é gerado localmente pelo script `AndroidApp/Gerar APK Windows.bat`.
-- Os atualizadores automáticos e os instaladores/binários separados foram removidos; a atualização volta a ser feita manualmente pelo pacote completo.
-
-## 2.9.0 — Atualizações integradas no Windows e Android
-- O Windows recebeu um instalador com atualização automática e suporte a pacotes incrementais, com alternativa ao pacote completo.
-- O Android passou a atualizar os arquivos do conteúdo Web sem exigir a reinstalação do APK.
-- Os dados locais e a sessão WebView eram preservados durante as atualizações.
-
-## 2.8.0 — Revamp CRF, chat exclusivo e temporada de transição
+## 2.8.0 — Revamp CRF, chat exclusivo e temporada de transição (estável)
 - A história institucional foi reescrita sem revelar nomes de familiares ou participantes.
 - Foi criado um chat privado, acessível apenas a contas com vínculo de jogador aprovado.
 - A aba Mais foi reorganizada em Comunidade, Memória e Ferramentas adicionais.
 - O elenco temporário ganhou exclusão permanente em duas etapas, com limpeza dos registros associados e preservação dos seis participantes oficiais.
 - A virada de temporada para 2027 passou a seguir a confirmação de resultados oficiais no fim de dezembro de 2026.
 - O visual foi renovado com foco rubro-negro, responsividade e baixo custo de renderização.
+- Ferramentas adicionais agora preserva seu estado aberto/fechado ao navegar entre as abas.
+- A distribuição estável usa um único ZIP completo; os processos de instalação Windows e geração de APK Android são manuais.
+
+## 2.8.0 Beta 2 — Teste do pacote ZIP completo
+- Testou a distribuição em um único ZIP com o projeto completo para Web, Android e Windows.
+- No Windows, testou o assistente gráfico aberto por `Instalar CRF Windows.bat`.
+- No Android, testou a geração local do APK pelo script `AndroidApp/Gerar APK Windows.bat`.
+- O fluxo de atualização automática não foi mantido na edição estável.
+
+## 2.8.0 Beta 1 — Experimento de atualização integrada
+- Testou atualização automática e pacotes incrementais no Windows.
+- Testou atualização de conteúdo Web no Android sem reinstalar o APK.
+- A experiência foi encerrada antes da versão estável; a CRF voltou ao pacote ZIP completo e à atualização manual.
 
 ## 2.7.0 — Central da Partida, Museu interativo e desempenho
 - Central da Partida para Copa Reinaldo e SuperLiga, em temporadas atuais e arquivadas, exibindo somente informações oficiais disponíveis.
