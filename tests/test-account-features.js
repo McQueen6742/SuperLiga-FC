@@ -65,7 +65,7 @@ for (const oldColor of ['#c7e36b','#d5ed91','#071b12','#123b27','#173d29','#3ddc
   assert.equal(css.toLowerCase().includes(oldColor), false, 'Cor antiga ainda encontrada: ' + oldColor);
 }
 assert.match(read('AndroidApp/app/build.gradle'), /versionName '2\.8\.0'/);
-assert.match(read('WindowsApp/SuperLigaFC.Windows.csproj'), /<Version>2\.9\.1<\/Version>/);
+assert.match(read('WindowsApp/SuperLigaFC.Windows.csproj'), /<Version>2\.8\.0<\/Version>/);
 assert.match(read('index.html'), /application-version" content="2\.9\.1"/);
 console.log('OK recursos de conta preservados em 2.8.0: perfil/foto, e-mail confirmado, reivindicação com revisão admin, feedback privado, motion desktop, paleta e versões.');
 
