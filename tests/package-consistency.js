@@ -9,8 +9,8 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const same = (a,b,label) => assert.deepEqual(fs.readFileSync(path.join(root,a)),fs.readFileSync(path.join(root,b)),label);
 
 const html=read('index.html'),app=read('js/app.js'),logic=read('js/logic.js'),css=read('css/style.css'),gradle=read('AndroidApp/app/build.gradle');
-assert.ok(html.includes('application-version" content="2.8.0"'));
-assert.ok(html.includes('Edição 2.8.0') && html.includes('app.js?v=2.8.0') && html.includes('Dados v7'));
+assert.ok(html.includes('application-version" content="2.9.1"'));
+assert.ok(html.includes('Edição 2.9.1') && html.includes('app.js?v=2.9.1') && html.includes('Dados v7'));
 assert.ok(gradle.includes('versionCode 38') && gradle.includes("versionName '2.9.1'"));
 assert.ok(read('AndroidApp/Leia-me Android PT-BR.md').includes('versionCode`: 38'));
 assert.ok(read('README.md').includes('Versão 2.9.1') && read('README.md').includes('versionCode`: 38'));
