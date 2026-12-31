@@ -1973,7 +1973,8 @@
     if (page === 'compartilhar') { ensureShareCrest(); drawSharePreview(); }
     var routeKey = (location.hash || '#inicio').slice(1) || 'inicio';
     var restoreY = Object.prototype.hasOwnProperty.call(routeScrollPositions, routeKey) ? routeScrollPositions[routeKey] : 0;
-    var safeRestoreY = Math.max(0, Number(restoreY) || 0);\n    if (Math.abs((window.scrollY || 0) - safeRestoreY) > 1) window.scrollTo(0, safeRestoreY);
+    var safeRestoreY = Math.max(0, Number(restoreY) || 0);
+    if (Math.abs((window.scrollY || 0) - safeRestoreY) > 1) window.scrollTo(0, safeRestoreY);
     currentPage = page;
     currentRouteKey = routeKey;
     if (page === 'perfil-conta' && info.loggedIn) ensureAccountPageData(info.userId);
