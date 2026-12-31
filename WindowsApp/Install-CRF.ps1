@@ -49,7 +49,7 @@ try {
         if ([string]::IsNullOrWhiteSpace($programs)) {
             $warnings.Add('O Windows não informou a pasta do Menu Iniciar; o atalho não foi criado.')
         } else {
-            $shortcutTargets.Add([pscustomobject]@{ Folder = (Join-Path $programs 'CRF'); Name = 'CRF.lnk'; Description = 'Abrir a CRF 2.8.0' })
+            $shortcutTargets.Add([pscustomobject]@{ Folder = (Join-Path $programs 'CRF'); Name = 'CRF.lnk'; Description = 'Abrir a CRF 2.9.2' })
         }
     }
 
