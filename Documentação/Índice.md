@@ -1,4 +1,4 @@
-# Documentação da CRF 2.8.0
+# Documentação da CRF 2.9.2
 
 Esta pasta reúne o material histórico e técnico, separado do código do aplicativo.
 
@@ -10,4 +10,4 @@ Esta pasta reúne o material histórico e técnico, separado do código do aplic
 
 Os nomes dos documentos foram ajustados para leitura humana. Os caminhos usados pelo código do aplicativo foram mantidos.
 
-- [Histórico de desenvolvimento — CRF 2.8.0](Histórico de desenvolvimento/REVAMP%202.8.0%20COMPLETO.md)
+- [Histórico de desenvolvimento — CRF 2.8.0 (registro histórico)](Histórico de desenvolvimento/REVAMP%202.8.0%20COMPLETO.md)
