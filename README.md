@@ -38,3 +38,9 @@ A 2.9.2 não altera tabelas, autenticação, políticas RLS, chaves ou configura
 - Depois dos primeiros registros, a classificação geral é recalculada a partir do conjunto de estatísticas das competições e temporadas arquivadas.
 - O cálculo interno não é exibido na interface. Alterar, corrigir ou remover um registro oficial atualiza a ordem automaticamente.
 - A classificação geral não substitui as tabelas oficiais e independentes da Copa Reinaldo e da SuperLiga.
+
+
+### Ranking geral da CRF — 2.9.2
+- O ranking inicial fixo foi removido; antes dos primeiros registros oficiais a lista é provisória e alfabética.
+- Depois dos registros, a classificação é recalculada pelas estatísticas oficiais, sem exibir a pontuação interna.
+- A Copa Reinaldo e a SuperLiga mantêm suas próprias classificações de competição, separadas do ranking geral.
