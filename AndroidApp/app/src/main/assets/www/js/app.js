@@ -440,13 +440,16 @@
       }
       return a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base' });
     });
+    var positions = {};
     return {
       provisional: provisional,
       scores: scores,
+      positions: positions,
       rows: roster.map(function (player, index) {
         var copy = Object.assign({}, player);
         copy.rank = index + 1;
         copy.rankingProvisional = provisional;
+        positions[player.id] = copy.rank;
         return copy;
       })
     };
@@ -1863,10 +1866,10 @@
     var events = (sim.events || []).map(function(ev){var meta=eventMeta[ev.type]||['•','Lance'];return '<li class="sim-event-' + esc(ev.type) + '"><time>' + ev.minute + "'</time><span class=\"sim-event-icon\">" + meta[0] + '</span><div><b>' + esc(N(ev.playerId)) + '</b><small>' + meta[1] + '</small></div></li>';}).join('');
     var timeline = events ? '<ol class="sim-timeline">'+events+'</ol>' : '<p class="sim-no-events">Partida com poucas ações de destaque nesta simulação.</p>';
     return '<section class="sim-broadcast sim-broadcast-ultra"><div class="sim-broadcast-head"><span>RELATÓRIO COMPLETO · 90 MINUTOS</span><span class="sim-live-label">● SIMULAÇÃO</span></div>' +
-      '<div class="sim-score-card"><div class="sim-team"><small>'+(sim.rank1?sim.rank1+'º NO RANKING':'PARTICIPANTE')+'</small><b>'+esc(p1)+'</b><strong>'+sim.s1+'</strong><em>Força '+sim.strength1+'</em></div><div class="sim-score-center"><span>FIM DE JOGO</span><b>×</b><small>90 MIN</small></div><div class="sim-team"><small>'+(sim.rank2?sim.rank2+'º NO RANKING':'PARTICIPANTE')+'</small><b>'+esc(p2)+'</b><strong>'+sim.s2+'</strong><em>Força '+sim.strength2+'</em></div></div>' +
+      '<div class="sim-score-card"><div class="sim-team"><small>'+(sim.rank1?(sim.rankingProvisional?'POSIÇÃO PROVISÓRIA · ':'')+sim.rank1+'º NO RANKING':'PARTICIPANTE')+'</small><b>'+esc(p1)+'</b><strong>'+sim.s1+'</strong><em>Força '+sim.strength1+'</em></div><div class="sim-score-center"><span>FIM DE JOGO</span><b>×</b><small>90 MIN</small></div><div class="sim-team"><small>'+(sim.rank2?(sim.rankingProvisional?'POSIÇÃO PROVISÓRIA · ':'')+sim.rank2+'º NO RANKING':'PARTICIPANTE')+'</small><b>'+esc(p2)+'</b><strong>'+sim.s2+'</strong><em>Força '+sim.strength2+'</em></div></div>' +
       '<div class="sim-outcome">'+esc(outcome)+'</div><div class="sim-halftime-line"><span>PLACAR NO INTERVALO</span><b>'+sim.halftime1+' × '+sim.halftime2+'</b><small>2º tempo: '+sim.secondHalfGoals1+' × '+sim.secondHalfGoals2+'</small></div><div class="sim-section-label"><span>02</span> PROBABILIDADE PRÉ-JOGO</div>' +
       '<div class="sim-prob-grid"><div><small>Vitória · '+esc(p1)+'</small><b>'+pct(odds.p1)+'%</b><i><span style="width:'+pct(odds.p1)+'%"></span></i></div><div><small>Empate</small><b>'+pct(odds.draw)+'%</b><i><span style="width:'+pct(odds.draw)+'%"></span></i></div><div><small>Vitória · '+esc(p2)+'</small><b>'+pct(odds.p2)+'%</b><i><span style="width:'+pct(odds.p2)+'%"></span></i></div></div>' +
-      '<div class="sim-detail-grid"><div><small>Gols esperados · '+esc(p1)+'</small><b>'+Number(sim.expectedGoals1).toFixed(2)+'</b></div><div><small>Gols esperados · '+esc(p2)+'</small><b>'+Number(sim.expectedGoals2).toFixed(2)+'</b></div><div><small>Diferença de ranking</small><b>'+Math.abs((sim.rank1||0)-(sim.rank2||0))+' posições</b></div></div>' +
+      '<div class="sim-detail-grid"><div><small>Gols esperados · '+esc(p1)+'</small><b>'+Number(sim.expectedGoals1).toFixed(2)+'</b></div><div><small>Gols esperados · '+esc(p2)+'</small><b>'+Number(sim.expectedGoals2).toFixed(2)+'</b></div><div><small>Diferença de posição</small><b>'+Math.abs((sim.rank1||0)-(sim.rank2||0))+' posições</b></div></div>' +
       '<div class="sim-section-label"><span>03</span> ESTATÍSTICAS DA PARTIDA</div><div class="sim-match-stats">' +
       statPair('Posse de bola',st.possession1||50,st.possession2||50) + statPair('Finalizações',st.shots1||0,st.shots2||0) + statPair('No alvo',st.shotsOnTarget1||0,st.shotsOnTarget2||0) +
       statPair('Para fora',st.shotsOffTarget1||0,st.shotsOffTarget2||0) + statPair('Bloqueadas',st.blockedShots1||0,st.blockedShots2||0) + statPair('Grandes chances',st.bigChances1||0,st.bigChances2||0) +
@@ -2074,7 +2077,8 @@
     if (busy) return;
     if (act === 'match-simulate') {
       var one = document.getElementById('sim-player-1'), two = document.getElementById('sim-player-2');
-      var sim = SL.simulateMatch(one ? one.value : '', two ? two.value : '', Math.random, rankingData().scores);
+      var rankingForSimulation = rankingData();
+      var sim = SL.simulateMatch(one ? one.value : '', two ? two.value : '', Math.random, rankingForSimulation.scores, rankingForSimulation.positions, rankingForSimulation.provisional);
       var box = document.getElementById('match-sim-result');
       if (!sim.ok) { toast(sim.error, 'err'); return; }
       if (box) box.innerHTML = simulatorResultHtml(sim);
