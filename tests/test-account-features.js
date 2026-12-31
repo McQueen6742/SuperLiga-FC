@@ -64,9 +64,9 @@ assert(css.lastIndexOf('Acessibilidade: estas regras têm a última palavra mesm
 for (const oldColor of ['#c7e36b','#d5ed91','#071b12','#123b27','#173d29','#3ddc97','#57dfa9']) {
   assert.equal(css.toLowerCase().includes(oldColor), false, 'Cor antiga ainda encontrada: ' + oldColor);
 }
-assert.match(read('AndroidApp/app/build.gradle'), /versionName '2\.9\.2'/);
-assert.match(read('WindowsApp/SuperLigaFC.Windows.csproj'), /<Version>2\.9\.2<\/Version>/);
-assert.match(read('index.html'), /application-version" content="2\.9\.2"/);
+assert.match(read('AndroidApp/app/build.gradle'), /versionName '2\.8\.1'/);
+assert.match(read('WindowsApp/SuperLigaFC.Windows.csproj'), /<Version>2\.8\.1<\/Version>/);
+assert.match(read('index.html'), /application-version" content="2\.8\.1"/);
 console.log('OK recursos de conta preservados em 2.8.1: perfil/foto, e-mail confirmado, reivindicação com revisão admin, feedback privado, motion desktop, paleta e versões.');
 
 assert.match(css, /\.linked-player-avatar\{[^}]*width:88px[^}]*height:88px/s, 'Avatar do jogador deve ter tamanho máximo fixo na ficha pública');
