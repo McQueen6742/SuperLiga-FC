@@ -12,12 +12,12 @@
 
   /* ---------- Dados fixos oficiais ---------- */
   var PLAYERS = [
-    { id: 'carlos', name: 'Carlos', group: 'A' },
-    { id: 'juninho', name: 'Juninho', group: 'B' },
+    { id: 'rodrigo', name: 'Rodrigo', group: 'A' },
+    { id: 'ramom', name: 'Ramon', group: 'B' },
     { id: 'manoel', name: 'Manoel', group: 'B' },
     { id: 'maria', name: 'Maria', group: 'A' },
-    { id: 'ramom', name: 'Ramon', group: 'B' },
-    { id: 'rodrigo', name: 'Rodrigo', group: 'A' }
+    { id: 'juninho', name: 'Juninho', group: 'B' },
+    { id: 'carlos', name: 'Carlos', group: 'A' }
   ];
   var BASE_PLAYERS = PLAYERS.slice();
   var GROUPS = { A: ['rodrigo', 'maria', 'carlos'], B: ['ramom', 'manoel', 'juninho'] };
@@ -547,11 +547,15 @@
     setCustomPlayers(state.customPlayers);
     return { ok: true, msg: playerName + ' e os registros locais vinculados foram apagados definitivamente.' };
   }
-  function simulateMatch(p1id, p2id, randomFn, rankingScores) {
+  function simulateMatch(p1id, p2id, randomFn, rankingScores, rankingPositions, rankingProvisional) {
     p1id = String(p1id || ''); p2id = String(p2id || '');
     if (!PLAYER[p1id] || !PLAYER[p2id]) return fail('Selecione dois participantes válidos.');
     if (p1id === p2id) return fail('Escolha dois participantes diferentes.');
     var random = typeof randomFn === 'function' ? randomFn : Math.random;
+    var rank1 = rankingPositions && Number(rankingPositions[p1id]);
+    var rank2 = rankingPositions && Number(rankingPositions[p2id]);
+    if (!Number.isInteger(rank1) || rank1 < 1) rank1 = null;
+    if (!Number.isInteger(rank2) || rank2 < 1) rank2 = null;
     function unit() {
       var value = Number(random());
       if (!isFinite(value)) value = 0.5;
@@ -687,7 +691,7 @@
       ok: true, simulated: true, duration: 90, p1id: p1id, p2id: p2id, s1: totalGoals1, s2: totalGoals2,
       halftime1: first1, halftime2: first2, secondHalfGoals1: second1, secondHalfGoals2: second2,
       winner: totalGoals1 === totalGoals2 ? null : (totalGoals1 > totalGoals2 ? p1id : p2id), draw: totalGoals1 === totalGoals2,
-      rank1: rank1, rank2: rank2, strength1: rating1, strength2: rating2,
+      rank1: rank1, rank2: rank2, rankingProvisional: rankingProvisional === true, strength1: rating1, strength2: rating2,
       expectedGoals1: Number(expected1.toFixed(2)), expectedGoals2: Number(expected2.toFixed(2)),
       probabilities: odds, stats: stats, events: events
     };
