@@ -7,7 +7,7 @@ Add-Type -AssemblyName System.Drawing
 [Windows.Forms.Application]::EnableVisualStyles()
 
 $root = Split-Path -Parent $PSScriptRoot
-$version = '2.8.0'
+$version = '2.9.2'
 $buildScript = Join-Path $PSScriptRoot 'build-windows.bat'
 $installScript = Join-Path $PSScriptRoot 'Install-CRF.ps1'
 $iconPath = Join-Path $PSScriptRoot 'Assets\superliga.ico'
@@ -99,7 +99,7 @@ $goldLine.Size = [Drawing.Size]::new(166, 2)
 $goldLine.BackColor = [Drawing.ColorTranslator]::FromHtml('#D8B45A')
 $sidebar.Controls.Add($goldLine)
 $sidebar.Controls.Add((New-Label 'ASSISTENTE DE INSTALAÇÃO' 30 296 175 22 8 '#D8B45A' $true))
-$sidebar.Controls.Add((New-Label 'VERSÃO 2.8.0  •  WINDOWS 64 BITS' 30 324 180 35 8 '#9B9BA5' $false))
+$sidebar.Controls.Add((New-Label 'VERSÃO 2.9.2  •  WINDOWS 64 BITS' 30 324 180 35 8 '#9B9BA5' $false))
 $sidebar.Controls.Add((New-Label "Uma instalação limpa,`nsem permissões de administrador." 30 388 178 55 9 '#B7B7C1' $false))
 $sidebar.Controls.Add((New-Label 'UNIÃO  •  FUTEBOL' 30 506 170 20 8 '#D8B45A' $true))
 
