@@ -23,3 +23,6 @@ Execute `WindowsApp/build-windows.bat`. O arquivo compilado será criado em `Win
 
 
 O ranking inicial foi substituído pela classificação geral dinâmica da CRF. Enquanto não há estatísticas oficiais, a ordem é provisória e alfabética; depois, os registros oficiais atualizam automaticamente a classificação. O cálculo interno não aparece na interface.
+
+
+O ranking CRF 2.9.2 é calculado pelas estatísticas oficiais. Antes dos primeiros registros, a ordem é provisória e alfabética; depois, a classificação é atualizada automaticamente.
