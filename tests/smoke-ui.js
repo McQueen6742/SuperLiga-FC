@@ -74,6 +74,7 @@ const simulateButton={innerHTML:'',attrs:{},getAttribute(k){return k==='data-act
 emit('click',{target:simulateButton});
 const simulationHtml=el('match-sim-result').innerHTML;
 for(const item of ['PLACAR NO INTERVALO','Gols esperados','Finalizações','Bolas na trave','LINHA DO TEMPO','Impedimentos']) if(!simulationHtml.toLowerCase().includes(item.toLowerCase())) throw new Error('Relatório ultra realista do simulador está incompleto: '+item);
+if(/Força\s+\d+/i.test(simulationHtml)) throw new Error('O cálculo interno de força apareceu na simulação.');
 console.log('OK simulador entrega placar por tempo, xG, estatísticas e linha do tempo detalhada');
 location.hash='#mais'; window.__SL_APP__.refresh();
 const moreHtml=el('view').innerHTML;
