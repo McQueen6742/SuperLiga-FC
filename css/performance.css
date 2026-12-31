@@ -1,0 +1,54 @@
+/* CRF 2.8.2 — renderização leve para notebooks e celulares modestos */
+html.crf-performance-mode,
+html.crf-performance-mode body { scroll-behavior: auto !important; }
+html.crf-performance-mode body { background: #09090d !important; background-image: none !important; }
+html.crf-performance-mode *,
+html.crf-performance-mode *::before,
+html.crf-performance-mode *::after {
+  scroll-behavior: auto !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+/* O modo leve reduz o custo visual sem contrariar a escolha manual do usuário. */
+html.crf-performance-mode.animations-off *,
+html.crf-performance-mode.animations-off *::before,
+html.crf-performance-mode.animations-off *::after {
+  animation-duration: .001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .001ms !important;
+  transition-delay: 0ms !important;
+}
+html.crf-performance-mode .card,
+html.crf-performance-mode .dashboard-card,
+html.crf-performance-mode .portal-comp-card,
+html.crf-performance-mode .stat,
+html.crf-performance-mode .more-link,
+html.crf-performance-mode .mrow,
+html.crf-performance-mode .sl-match-card,
+html.crf-performance-mode .simulator-stage,
+html.crf-performance-mode .museum-hub,
+html.crf-performance-mode .museum-edition-card,
+html.crf-performance-mode .central-match-hero,
+html.crf-performance-mode .player-chat-shell {
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .14) !important;
+  background-image: none !important;
+}
+html.crf-performance-mode.animations-off .motion-reveal,
+html.crf-performance-mode.animations-off .motion-reveal--left,
+html.crf-performance-mode.animations-off .motion-reveal--right,
+html.crf-performance-mode.animations-off .page-enter {
+  opacity: 1 !important; transform: none !important; animation: none !important;
+}
+html.crf-performance-mode.animations-off .crf-ripple,
+html.crf-performance-mode.animations-off .festive-particle,
+html.crf-performance-mode.animations-off .ambient-particle { display: none !important; }
+html.crf-performance-mode img { filter: none !important; }
+html.crf-performance-mode .btn:hover,
+html.crf-performance-mode .nav a:hover,
+html.crf-performance-mode .portal-comp-card:hover,
+html.crf-performance-mode .crest-zoomable:hover { transform: none !important; filter: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  html *, html *::before, html *::after {
+    animation: none !important; transition: none !important; scroll-behavior: auto !important;
+  }
+}

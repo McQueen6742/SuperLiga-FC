@@ -1,4 +1,4 @@
-name: Validar e empacotar CRF 2.8.1
+name: Validar e empacotar CRF 2.8.2
 
 on:
   push:
@@ -22,6 +22,7 @@ jobs:
           node --check js/app.js
           node --check js/logic.js
           node --check js/cloud-sync.js
+          node --check js/performance.js
           node tests/test.js
           node tests/test-offline-mode.js js/cloud-sync.js
           node tests/test-recovery-encryption.js
@@ -34,6 +35,7 @@ jobs:
           node tests/test-season-transition.js
           node tests/security-review.js
           node tests/test-windows-package.js
+          node tests/performance-mode.js
       - name: Gerar bundle e fingerprint do site para os testes
         shell: bash
         run: |

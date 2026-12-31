@@ -1,16 +1,20 @@
-# CRF — Confederação Reinaldo de Futebol · versão 2.8.0
+# CRF — Confederação Reinaldo de Futebol · versão 2.8.2
 
-**Situação:** pacote-fonte estável, distribuído em ZIP completo.
-**Data:** 28/12/2026.
+**Situação:** estável · otimização de desempenho.
+**Data:** 31/12/2026.
 
-## Distribuição e instalação
-- Um único ZIP completo do projeto é publicado.
-- Windows: `Instalar CRF Windows.bat` abre o assistente gráfico, que compila com .NET 8 e instala no perfil do usuário.
-- Android: `AndroidApp/Gerar APK Windows.bat` sincroniza os arquivos Web, compila e valida o APK localmente.
-- Atualizações são manuais. Não existe atualização automática do executável Windows nem do conteúdo Web Android.
+## Desempenho
+- Adicionado núcleo adaptativo de desempenho para dispositivos modestos.
+- Efeitos caros são reduzidos quando o navegador reporta até quatro núcleos ou até 4 GB de memória; o controle manual de animações continua disponível.
+- Pesquisas e filtros textuais evitam atualizar a interface a cada tecla.
+- A navegação evita restaurações de rolagem redundantes.
+- Realtime continua ativo; o polling de segurança fica em 15 segundos.
+
+## Compatibilidade
+A camada Web é idêntica entre navegador e APK Android e é incorporada ao bundle Windows. A versão Android usa `versionCode` 41 e `versionName` 2.8.2; Windows usa versão 2.8.2.
 
 ## Supabase
-A edição estável 2.8.0 reúne o revamp CRF, o chat privado, a temporada de transição e o retorno ao pacote ZIP completo após dois testes beta de distribuição. Não altera tabelas, funções, políticas RLS, Storage, Auth ou Realtime. A auditoria atual encontrou a organização no plano Free, sem Edge Functions implantadas. Permanecem alertas do painel para funções `SECURITY DEFINER` (com verificações internas de acesso administrativo onde aplicável) e para Leaked Password Protection desativada em Auth; estes pontos não foram modificados por esta versão.
+Nenhuma migration ou atualização de schema foi necessária. A versão não substitui nem limpa dados. A sincronização continua usando a tabela e os controles já existentes.
 
-## Testes e compilação
-A seção Ferramentas adicionais preserva seu estado ao trocar de aba. A suíte Node valida lógica, interface, sincronização, recuperação, transições, segurança e consistência entre Web/Android/Windows. O GitHub Actions compila o Android e valida o build Windows, mas não publica APK ou EXE isolados.
+## Validação
+A suíte automatizada, a consistência Web/Android/Windows e as compilações de Windows e Android são verificadas no GitHub Actions antes da publicação do ZIP único.

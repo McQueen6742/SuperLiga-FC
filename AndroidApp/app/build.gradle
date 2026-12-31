@@ -10,8 +10,8 @@ android {
         applicationId 'br.com.csl.superligafc'
         minSdk 24
         targetSdk 34
-        versionCode 40
-        versionName '2.8.1'
+        versionCode 41
+        versionName '2.8.2'
     }
 
     compileOptions {
