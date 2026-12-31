@@ -1,5 +1,16 @@
 # Histórico público de atualizações CRF
 
+## 2.9.2 — Ranking por desempenho e revamp visual (estável)
+- O ranking inicial fixo foi substituído por uma classificação geral dinâmica da CRF.
+- Antes dos primeiros registros oficiais, a ordem é provisória e alfabética.
+- Os registros estatísticos oficiais, inclusive resultados, gols, cartões, prêmios, pênaltis, laterais e escanteios, atualizam a classificação automaticamente.
+- O cálculo interno não é exibido na interface.
+- Correções e remoções de registros recalculam a ordem sem somar valores em duplicidade.
+- O simulador passa a considerar a classificação dinâmica, sem usar uma posição inicial fixa.
+- Novo revamp visual rubro-negro, com hierarquia mais clara, contraste, espaçamento e adaptação a telas menores.
+- Web, Android e Windows sincronizados; nenhuma tabela, política ou configuração do Supabase foi alterada.
+
+
 ## 2.8.0 — Revamp CRF, chat exclusivo e temporada de transição (estável)
 - A história institucional foi reescrita sem revelar nomes de familiares ou participantes.
 - Foi criado um chat privado, acessível apenas a contas com vínculo de jogador aprovado.
