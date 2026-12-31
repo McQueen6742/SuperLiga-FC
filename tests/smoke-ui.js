@@ -109,10 +109,13 @@ if(releaseHtml.includes('Prévia das datas comemorativas') || releaseHtml.includ
 if(!releaseHtml.includes('modo de decoração para datas festivas')) throw new Error('Histórico público não menciona o modo de decoração para datas festivas.');
 location.hash='#mais'; window.__SL_APP__.refresh();
 if(!el('view').innerHTML.includes('Histórico de atualizações')) throw new Error('A aba Mais não contém o acesso ao histórico público.');
+const rankingStateBefore=JSON.parse(JSON.stringify(window.__SL_APP__.getState()));
+window.__SL_APP__.applyRemoteState(SL.createInitialState(2026));
 location.hash='#ranking'; window.__SL_APP__.refresh();
 const rankingMarkup=el('view').innerHTML;
 if(!rankingMarkup.includes('ordem alfabética') || rankingMarkup.indexOf('Carlos')>rankingMarkup.indexOf('Juninho') || rankingMarkup.indexOf('Juninho')>rankingMarkup.indexOf('Manoel') || rankingMarkup.indexOf('Manoel')>rankingMarkup.indexOf('Maria') || rankingMarkup.indexOf('Maria')>rankingMarkup.indexOf('Ramon') || rankingMarkup.indexOf('Ramon')>rankingMarkup.indexOf('Rodrigo')) throw new Error('Ranking provisório deve iniciar em ordem alfabética.');
 if(rankingMarkup.includes('pontuação interna') || rankingMarkup.toLowerCase().includes('ranking inicial')) throw new Error('Pontuação interna ou ranking inicial antigo apareceu na interface.');
+window.__SL_APP__.applyRemoteState(rankingStateBefore);
 const moreToolsDetails={open:true,matches(sel){return sel==='details.more-advanced-tools';}};
 document.querySelector=function(sel){if(sel==='details.more-advanced-tools')return moreToolsDetails;return sel==='.brand-logo'?el('brand-logo'):(sel==='.nav'?navShell:null);};
 emit('toggle',{target:moreToolsDetails});
