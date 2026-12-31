@@ -362,7 +362,8 @@
       '<div id="access-status" class="access-status" role="status"></div></div></section>';
   }
   function careerStats() {
-    var roster = SL.activePlayers(state);
+    var deletedIds = state && state.superligaDeletedPlayers || [];
+    var roster = SL.PLAYERS.filter(function (p) { return deletedIds.indexOf(p.id) < 0; });
     var totals = {};
     roster.forEach(function (p) { totals[p.id] = { id:p.id, name:p.name, group:p.group, pj:0, v:0, e:0, d:0, goals:0, goalsAgainst:0, assists:0, yellowCards:0, redCards:0, mvp:0, penaltiesWon:0, penaltiesLost:0, walkovers:0, points:0, throwIns:0, corners:0 }; });
     var archives = state.archives || [];
@@ -1866,7 +1867,7 @@
     var events = (sim.events || []).map(function(ev){var meta=eventMeta[ev.type]||['•','Lance'];return '<li class="sim-event-' + esc(ev.type) + '"><time>' + ev.minute + "'</time><span class=\"sim-event-icon\">" + meta[0] + '</span><div><b>' + esc(N(ev.playerId)) + '</b><small>' + meta[1] + '</small></div></li>';}).join('');
     var timeline = events ? '<ol class="sim-timeline">'+events+'</ol>' : '<p class="sim-no-events">Partida com poucas ações de destaque nesta simulação.</p>';
     return '<section class="sim-broadcast sim-broadcast-ultra"><div class="sim-broadcast-head"><span>RELATÓRIO COMPLETO · 90 MINUTOS</span><span class="sim-live-label">● SIMULAÇÃO</span></div>' +
-      '<div class="sim-score-card"><div class="sim-team"><small>'+(sim.rank1?(sim.rankingProvisional?'POSIÇÃO PROVISÓRIA · ':'')+sim.rank1+'º NO RANKING':'PARTICIPANTE')+'</small><b>'+esc(p1)+'</b><strong>'+sim.s1+'</strong><em>Força '+sim.strength1+'</em></div><div class="sim-score-center"><span>FIM DE JOGO</span><b>×</b><small>90 MIN</small></div><div class="sim-team"><small>'+(sim.rank2?(sim.rankingProvisional?'POSIÇÃO PROVISÓRIA · ':'')+sim.rank2+'º NO RANKING':'PARTICIPANTE')+'</small><b>'+esc(p2)+'</b><strong>'+sim.s2+'</strong><em>Força '+sim.strength2+'</em></div></div>' +
+      '<div class="sim-score-card"><div class="sim-team"><small>'+(sim.rank1?(sim.rankingProvisional?'POSIÇÃO PROVISÓRIA · ':'')+sim.rank1+'º NO RANKING':'PARTICIPANTE')+'</small><b>'+esc(p1)+'</b><strong>'+sim.s1+'</strong></div><div class="sim-score-center"><span>FIM DE JOGO</span><b>×</b><small>90 MIN</small></div><div class="sim-team"><small>'+(sim.rank2?(sim.rankingProvisional?'POSIÇÃO PROVISÓRIA · ':'')+sim.rank2+'º NO RANKING':'PARTICIPANTE')+'</small><b>'+esc(p2)+'</b><strong>'+sim.s2+'</strong></div></div>' +
       '<div class="sim-outcome">'+esc(outcome)+'</div><div class="sim-halftime-line"><span>PLACAR NO INTERVALO</span><b>'+sim.halftime1+' × '+sim.halftime2+'</b><small>2º tempo: '+sim.secondHalfGoals1+' × '+sim.secondHalfGoals2+'</small></div><div class="sim-section-label"><span>02</span> PROBABILIDADE PRÉ-JOGO</div>' +
       '<div class="sim-prob-grid"><div><small>Vitória · '+esc(p1)+'</small><b>'+pct(odds.p1)+'%</b><i><span style="width:'+pct(odds.p1)+'%"></span></i></div><div><small>Empate</small><b>'+pct(odds.draw)+'%</b><i><span style="width:'+pct(odds.draw)+'%"></span></i></div><div><small>Vitória · '+esc(p2)+'</small><b>'+pct(odds.p2)+'%</b><i><span style="width:'+pct(odds.p2)+'%"></span></i></div></div>' +
       '<div class="sim-detail-grid"><div><small>Gols esperados · '+esc(p1)+'</small><b>'+Number(sim.expectedGoals1).toFixed(2)+'</b></div><div><small>Gols esperados · '+esc(p2)+'</small><b>'+Number(sim.expectedGoals2).toFixed(2)+'</b></div><div><small>Diferença de posição</small><b>'+Math.abs((sim.rank1||0)-(sim.rank2||0))+' posições</b></div></div>' +
