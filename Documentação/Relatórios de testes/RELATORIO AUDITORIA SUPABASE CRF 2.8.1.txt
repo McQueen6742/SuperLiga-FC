@@ -1,0 +1,38 @@
+RELATÓRIO DE AUDITORIA SUPABASE — CRF 2.8.1
+Data da consulta: 30/12/2026
+Projeto: SuperLiga FC (myujsclnwkkkiodttyun)
+Organização: SuperLiga FC csl
+Plano: Free
+Região: sa-east-1
+Estado: ACTIVE_HEALTHY
+PostgreSQL: 17.12.0.010 (engine 17)
+
+ESCOPO E CUSTOS
+- A organização está no plano Free.
+- Nenhuma Edge Function implantada foi encontrada.
+- A auditoria desta versão não criou projetos, branches de banco, funções, extensões ou serviços adicionais.
+- Não foram realizadas alterações no banco para implementar o ranking 2.8.1; o cálculo ocorre na aplicação.
+- A consulta confirma o plano e a lista de funções/tabelas, mas não representa uma medição de uso de armazenamento, transferência de dados ou quotas.
+
+TABELAS PÚBLICAS
+- superliga_state: RLS habilitado; 1 linha.
+- superliga_admins: RLS habilitado; 1 linha.
+- crf_profiles: RLS habilitado; 1 linha.
+- crf_player_claims: RLS habilitado; 1 linha.
+- crf_feedback: RLS habilitado; 0 linhas.
+- crf_player_chat: RLS habilitado; 1 linha.
+
+AVISOS DE SEGURANÇA
+1. SECURITY DEFINER pública: public.get_crf_public_player_profiles() pode ser executada pelo papel anon e pelo authenticated. Confirmar se a exposição pública é intencional; caso não seja, restringir EXECUTE ou rever a função.
+2. SECURITY DEFINER para authenticated: os avisos abrangem crf_admin_get_player_avatar_paths(text), crf_admin_purge_player_data(text), get_crf_public_player_profiles() e is_superliga_admin(). Revisar o corpo e a validação de autorização de cada função antes de alterar grants.
+3. A proteção contra senhas vazadas está desabilitada em Auth. Habilitar após avaliar a compatibilidade para melhorar a proteção de contas.
+4. superliga_admins tem RLS habilitado e nenhuma policy detectada. Confirmar que o acesso esperado é realmente bloqueado para clientes; não criar policy permissiva por conveniência.
+
+AVISOS DE DESEMPENHO
+- Foram sinalizados 8 índices sem uso recente em crf_feedback, crf_player_chat, crf_player_claims e superliga_state. Não foram removidos: uso ainda pode ser sazonal e a remoção não é necessária para a 2.8.1.
+
+RESULTADO
+- Projeto ativo e no plano Free; nenhuma Edge Function implantada.
+- RLS está habilitado nas seis tabelas públicas listadas.
+- Os avisos acima permanecem documentados e não foram alterados nesta entrega.
+- Nenhuma migration, tabela, dado, chave, grant, policy ou configuração Supabase foi modificada pela CRF 2.8.1.

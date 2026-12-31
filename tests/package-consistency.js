@@ -1,4 +1,4 @@
-/* Verificação de consistência do pacote CRF 2.8.0. Execute: node tests/package-consistency.js */
+/* Verificação de consistência do pacote CRF 2.8.1. Execute: node tests/package-consistency.js */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
