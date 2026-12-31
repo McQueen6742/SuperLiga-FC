@@ -1,9 +1,8 @@
-CRF 2.9.2 — PACOTE ZIP COMPLETO
+CRF 2.8.0 — PACOTE ZIP TRADICIONAL
 
-- Versão estável atual da Confederação Reinaldo de Futebol.
-- Ranking inicial fixo removido: antes das primeiras estatísticas, a classificação é provisória e alfabética.
-- Com partidas oficiais, o ranking geral é recalculado pelos registros estatísticos, sem expor a pontuação interna.
-- O simulador usa a classificação dinâmica e mostra somente a posição atual/provisória.
-- Novo revamp visual rubro-negro, compartilhado entre Web, Android e Windows.
-- A instalação continua manual pelo ZIP. O Windows compila localmente com .NET 8 e WebView2.
-- Não há atualizador automático nem instaladores/binários separados na distribuição.
+- Removida a atualização automática do aplicativo Windows.
+- Removida a geração e publicação de Setup/EXE de instalação e pacotes delta.
+- Restaurado o assistente gráfico Instalar CRF Windows.bat, que compila e instala a partir do ZIP.
+- Removida a atualização Web automática no Android.
+- Restaurado o fluxo AndroidApp/Gerar APK Windows.bat para gerar o APK localmente.
+- O GitHub publica somente o ZIP completo do projeto.

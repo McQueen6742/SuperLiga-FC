@@ -1,6 +1,6 @@
-CRF 2.9.2 — INSTALAÇÃO PELO PACOTE ZIP COMPLETO
+CRF 2.8.0 — INSTALAÇÃO PELO PACOTE ZIP
 
-1. Extraia o ZIP completo da CRF 2.9.2.
+1. Extraia o ZIP completo da CRF.
 2. Execute Instalar CRF Windows.bat na pasta principal.
 3. O assistente verifica o SDK .NET 8 e o Microsoft Edge WebView2 Runtime, compila o aplicativo e instala no local escolhido.
 
@@ -11,4 +11,4 @@ REQUISITOS
 - Internet na primeira compilação para restaurar as dependências.
 
 ATUALIZAÇÕES
-Não há atualização automática. Baixe e extraia o ZIP completo da nova versão e execute o assistente novamente. O perfil local do WebView2 fica fora da pasta do aplicativo e é preservado entre atualizações.
+Não há atualização automática. Baixe e extraia o ZIP da nova versão e execute o assistente novamente. O perfil local do WebView2 fica fora da pasta do aplicativo.

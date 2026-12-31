@@ -1,6 +1,6 @@
 # Histórico público de atualizações CRF
 
-## 2.9.2 — Ranking por desempenho e revamp visual (estável)
+## 2.8.1 — Ranking por desempenho e revamp visual (estável)
 - O ranking inicial fixo foi substituído por uma classificação geral dinâmica da CRF.
 - Antes dos primeiros registros oficiais, a ordem é provisória e alfabética.
 - Os registros estatísticos oficiais, inclusive resultados, gols, cartões, prêmios, pênaltis, laterais e escanteios, atualizam a classificação automaticamente.

@@ -1,6 +1,7 @@
-# CRF — aplicativo Windows 2.9.2
+# CRF — aplicativo Windows 2.8.1
 
 ## Instalação pelo ZIP
+
 1. Baixe e extraia o ZIP completo da CRF.
 2. Na pasta principal, execute `Instalar CRF Windows.bat`.
 3. O assistente verifica os requisitos, permite escolher a pasta de instalação e configurar atalhos.
@@ -20,5 +21,5 @@ Não há atualização automática. Para atualizar, extraia o ZIP da nova versã
 ## Compilação manual
 Execute `WindowsApp/build-windows.bat`. O arquivo compilado será criado em `WindowsApp/dist/SuperLigaFC.exe`. O bundle do site é gerado e validado por `WindowsApp/Update-SiteBundle.ps1`.
 
-## Ranking CRF 2.9.2
-Antes dos primeiros registros oficiais, a classificação geral é provisória e alfabética. Depois, as estatísticas oficiais atualizam automaticamente as posições. A pontuação interna não aparece na interface.
+
+O ranking inicial foi substituído pela classificação geral dinâmica da CRF. Enquanto não há estatísticas oficiais, a ordem é provisória e alfabética; depois, os registros oficiais atualizam automaticamente a classificação. O cálculo interno não aparece na interface.

@@ -105,7 +105,7 @@ if(window.scrollY!==210) throw new Error('A rolagem da aba Mais não foi restaur
 console.log('OK rolagem preservada individualmente por aba');
 location.hash='#atualizacoes'; window.__SL_APP__.refresh();
 const releaseHtml=el('view').innerHTML;
-for(const v of ['2.9.2','1.2.0','1.2.1','1.3.0','1.3.1','1.3.2','1.4.0','1.4.1','1.4.2','1.5.0','1.6.0','1.7.0','1.8.0','1.9.0','1.9.1','1.9.2','1.9.3','1.9.4','1.9.5','1.9.51','2.0.0','2.1.0','2.2.0','2.3.0','2.3.1','2.3.2','2.4.0 Beta','2.5.0','2.5.1','2.6.0','2.7.0','2.8.0','2.8.0 Beta 1','2.8.0 Beta 2']) if(!releaseHtml.includes('release-version">'+v+'<')) throw new Error('Histórico público sem a versão '+v);
+for(const v of ['2.8.1','1.2.0','1.2.1','1.3.0','1.3.1','1.3.2','1.4.0','1.4.1','1.4.2','1.5.0','1.6.0','1.7.0','1.8.0','1.9.0','1.9.1','1.9.2','1.9.3','1.9.4','1.9.5','1.9.51','2.0.0','2.1.0','2.2.0','2.3.0','2.3.1','2.3.2','2.4.0 Beta','2.5.0','2.5.1','2.6.0','2.7.0','2.8.0','2.8.0 Beta 1','2.8.0 Beta 2']) if(!releaseHtml.includes('release-version">'+v+'<')) throw new Error('Histórico público sem a versão '+v);
 if(releaseHtml.includes('Prévia das datas comemorativas') || releaseHtml.includes('Painel da CRF') || releaseHtml.includes('Identidades') || releaseHtml.includes('Feedback recebido')) throw new Error('Histórico público revelou uma ferramenta exclusiva da Administração.');
 if(!releaseHtml.includes('modo de decoração para datas festivas')) throw new Error('Histórico público não menciona o modo de decoração para datas festivas.');
 location.hash='#mais'; window.__SL_APP__.refresh();

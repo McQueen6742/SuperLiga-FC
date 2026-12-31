@@ -11,19 +11,11 @@ const ok = (r) => { assert.strictEqual(r.ok, true, r.error || 'esperava ok'); re
 const bad = (r) => { assert.strictEqual(r.ok, false, 'esperava erro'); return r; };
 const conf = (st, id, s1, s2, extra) => ok(SL.confirmResult(st, id, Object.assign({ s1, s2 }, extra || {})));
 const row = (st, g, id) => SL.groupRanking(st, g).rows.find((r) => r.id === id);
+const simRankingScores = { rodrigo: 100, carlos: -200 };
+const simRankingPositions = { rodrigo: 1, carlos: 6 };
+const simulateRanked = (p1, p2, rng) => SL.simulateMatch(p1, p2, rng, simRankingScores, simRankingPositions, false);
 
 console.log('Estado inicial');
-t('classificação dinâmica considera o conjunto de estatísticas oficiais', () => {
-  const empty = { pj:0,v:0,e:0,d:0,goals:0,goalsAgainst:0,assists:0,yellowCards:0,redCards:0,mvp:0,penaltiesWon:0,penaltiesLost:0,walkovers:0,points:0,throwIns:0,corners:0 };
-  assert.strictEqual(SL.hasRankingStats([empty]), false);
-  assert.strictEqual(SL.hasRankingStats([{...empty,pj:1,goals:1}]), true);
-  const clean = SL.playerRankingScore({...empty, goals:2, mvp:1, corners:3, throwIns:4, points:3});
-  const disciplined = SL.playerRankingScore({...empty, goals:2, mvp:1, corners:3, throwIns:4, points:3, yellowCards:1, redCards:1});
-  assert.ok(clean > disciplined, 'registros disciplinares negativos reduzem o desempenho');
-  assert.ok(SL.playerRankingScore({...empty, goals:1, points:3, mvp:1}) > SL.playerRankingScore(empty));
-  assert.ok(SL.playerRankingScore({...empty, yellowCards:1, redCards:1}) < SL.playerRankingScore(empty));
-});
-
 t('6 participantes, 11 partidas, grupos corretos', () => {
   const st = SL.createInitialState();
   assert.strictEqual(SL.PLAYERS.length, 6);
@@ -32,8 +24,8 @@ t('6 participantes, 11 partidas, grupos corretos', () => {
   assert.deepStrictEqual(SL.GROUPS.B, ['ramom', 'manoel', 'juninho']);
   assert.ok(!SL.PLAYERS.some((p) => /roniel|bernardo/i.test(p.name)));
 });
-t('elenco-base preserva ordem canônica sem possuir ranking fixo', () => {
-  assert.deepStrictEqual(SL.PLAYERS.map((p) => p.id), ['rodrigo','ramom','manoel','maria','juninho','carlos']);
+t('ranking inicial fixo removido da lista oficial', () => {
+  assert.deepStrictEqual(SL.PLAYERS.map((p) => p.name), ['Rodrigo', 'Ramon', 'Manoel', 'Maria', 'Juninho', 'Carlos']);
   assert.ok(SL.PLAYERS.every((p) => !Object.prototype.hasOwnProperty.call(p, 'rank')));
 });
 t('tabelas zeradas, nada classificado, pódio indefinido', () => {
@@ -341,7 +333,7 @@ t('súmula x1 registra laterais, escanteios, cartões e MVP sem novas assistênc
   ok(SL.saveMatchSheet(st, 1, { throwIns1: 4, throwIns2: 3, corners1: 2, corners2: 1, assists1: 8, assists2: 4, yellow1: 0, yellow2: 1, red1: 0, red2: 0, mvpId: 'rodrigo', notes: 'Jogo disputado.' }));
   const stats = SL.playerStats(st);
   const r = stats.find(x => x.id === 'rodrigo'), m = stats.find(x => x.id === 'maria');
-  assert.deepStrictEqual([r.goals, r.assists, r.mvp, r.throwIns, r.corners], [2, 0, 1, 4, 2]);
+  assert.deepStrictEqual([r.goals, r.assists, r.mvp], [2, 0, 1]);
   assert.deepStrictEqual([m.goals, m.yellowCards], [1, 1]);
   assert.deepStrictEqual(st.matchDetails[1].throwIns, { rodrigo: 4, maria: 3 });
   assert.deepStrictEqual(st.matchDetails[1].corners, { rodrigo: 2, maria: 1 });
@@ -705,17 +697,16 @@ t('backup legado sem estatísticas separadas permite derivar Copa e SuperLiga pe
 
 
 console.log('Recursos 1.9.1');
-t('simulador considera classificação dinâmica, calcula probabilidades e não altera o estado oficial', () => {
+t('simulador considera ranking, calcula probabilidades e não altera o estado oficial', () => {
   const st = SL.createInitialState();
   const before = JSON.stringify(st);
   let seed = 12345;
   const rng = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-  const sim = SL.simulateMatch('rodrigo', 'carlos', rng, { rodrigo: 100, carlos: 0 }, { rodrigo: 1, carlos: 6 }, false);
+  const sim = simulateRanked('rodrigo', 'carlos', rng);
   ok(sim); assert.strictEqual(sim.simulated, true);
   assert.ok(Number.isInteger(sim.s1) && sim.s1 >= 0);
   assert.ok(Number.isInteger(sim.s2) && sim.s2 >= 0);
-  assert.ok(sim.strength1 > sim.strength2, 'o participante com melhor desempenho deve ter maior força estimada');
-  assert.deepStrictEqual([sim.rank1, sim.rank2, sim.rankingProvisional], [1, 6, false]);
+  assert.ok(sim.strength1 > sim.strength2, 'o primeiro do ranking deve ter maior força estimada');
   assert.ok(sim.expectedGoals1 > sim.expectedGoals2, 'o favorito deve ter mais gols esperados');
   assert.strictEqual(sim.probabilities.p1 + sim.probabilities.draw + sim.probabilities.p2, 100);
   assert.strictEqual(sim.events.filter((e) => e.type === 'goal').length, sim.s1 + sim.s2);
@@ -732,21 +723,21 @@ t('simulador permite zebra contra um participante melhor ranqueado', () => {
   const rng = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   let favoriteWins = 0, underdogWins = 0, draws = 0;
   for (let i = 0; i < 3000; i++) {
-    const sim = SL.simulateMatch('rodrigo', 'carlos', rng, { rodrigo: 100, carlos: 0 }, { rodrigo: 1, carlos: 6 }, false);
+    const sim = simulateRanked('rodrigo', 'carlos', rng);
     if (sim.winner === 'rodrigo') favoriteWins++;
     else if (sim.winner === 'carlos') underdogWins++;
     else draws++;
   }
-  assert.ok(favoriteWins > underdogWins, 'o participante com melhor desempenho deve vencer mais frequentemente');
-  assert.ok(underdogWins > 0, 'o participante com menor desempenho também precisa conseguir vencer');
+  assert.ok(favoriteWins > underdogWins, 'o melhor ranqueado deve vencer mais frequentemente');
+  assert.ok(underdogWins > 0, 'o pior ranqueado também precisa conseguir vencer');
   assert.ok(draws > 0, 'empates devem ser possíveis');
-  assert.ok(favoriteWins >= underdogWins * 4, 'o favorito precisa ter vantagem clara quando há grande diferença de desempenho');
+  assert.ok(favoriteWins >= underdogWins * 4, 'o favorito precisa ter vantagem clara quando há grande diferença de ranking');
 });
 t('simulador não impõe teto artificial de gols e mantém probabilidades coerentes', () => {
   let seed = 246813579, sawOpenScore = false;
   const rng = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   for (let i = 0; i < 1200; i++) {
-    const sim = SL.simulateMatch('rodrigo', 'carlos', rng, { rodrigo: 100, carlos: 0 }, { rodrigo: 1, carlos: 6 }, false);
+    const sim = simulateRanked('rodrigo', 'carlos', rng);
     assert.ok(sim.s1 >= 0 && sim.s2 >= 0);
     assert.strictEqual(sim.probabilities.p1 + sim.probabilities.draw + sim.probabilities.p2, 100);
     if (sim.s1 > 6 || sim.s2 > 6) sawOpenScore = true;

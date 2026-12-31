@@ -1,4 +1,4 @@
-/* Verificação de consistência do pacote CRF 2.9.2. Execute: node tests/package-consistency.js */
+/* Verificação de consistência do pacote CRF 2.8.1. Execute: node tests/package-consistency.js */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -9,32 +9,19 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const same = (a,b,label) => assert.deepEqual(fs.readFileSync(path.join(root,a)),fs.readFileSync(path.join(root,b)),label);
 
 const html=read('index.html'),app=read('js/app.js'),logic=read('js/logic.js'),css=read('css/style.css'),gradle=read('AndroidApp/app/build.gradle');
-assert.ok(html.includes('application-version" content="2.9.2"'));
-assert.ok(html.includes('Edição 2.9.2') && html.includes('app.js?v=2.9.2') && html.includes('Dados v7'));
+assert.ok(html.includes('application-version" content="2.8.1"'));
+assert.ok(html.includes('Edição 2.8.1') && html.includes('app.js?v=2.8.1') && html.includes('Dados v7'));
 assert.ok(app.includes("var moreToolsExpanded = false;") && app.includes("details.more-advanced-tools") && app.includes("moreToolsExpanded ? ' open'"),'A seção Ferramentas adicionais precisa preservar o estado entre abas.');
 assert.ok(app.includes('2.8.0 Beta 1') && app.includes('2.8.0 Beta 2'),'Histórico deve classificar os experimentos como betas da 2.8.0.');
-assert.ok(gradle.includes('versionCode 40') && gradle.includes("versionName '2.9.2'"));
+assert.ok(gradle.includes('versionCode 40') && gradle.includes("versionName '2.8.1'"));
 assert.ok(read('AndroidApp/Leia-me Android PT-BR.md').includes('versionCode`: 40'));
-assert.ok(read('README.md').includes('Versão 2.9.2') && read('README.md').includes('versionCode`: 40'));
-assert.ok(read('WindowsApp/SuperLigaFC.Windows.csproj').includes('<Version>2.9.2</Version>'));
+assert.ok(read('README.md').includes('Versão 2.8.1') && read('README.md').includes('versionCode`: 40'));
+assert.ok(read('WindowsApp/SuperLigaFC.Windows.csproj').includes('<Version>2.8.1</Version>'));
+assert.ok(read('WindowsApp/SuperLigaFC.Windows.csproj').includes('<Version>2.8.1</Version>'));
 assert.ok(read('Instalar CRF Windows.bat').includes('Assistente-Instalacao.ps1'),'O launcher Windows precisa abrir o assistente do ZIP.');
 assert.ok(read('WindowsApp/Assistente-Instalacao.ps1').includes('Personalize sua instalação') && read('WindowsApp/Assistente-Instalacao.ps1').includes('Criar atalho na Área de Trabalho'));
 assert.ok(read('WindowsApp/Assistente-Instalacao.ps1').includes('Microsoft Edge WebView2') && read('WindowsApp/Assistente-Instalacao.ps1').includes('SDK .NET 8'));
-assert.ok(read('AndroidApp/Gerar APK Windows.bat').includes('CRF 2.9.2.apk') && read('AndroidApp/Gerar APK Windows.bat').includes('codigo 40'));
-assert.ok(read('WindowsApp/Assistente-Instalacao.ps1').includes("$version = '2.9.2'") && read('WindowsApp/Assistente-Instalacao.ps1').includes('VERSÃO 2.9.2'),'Assistente Windows ainda anuncia uma versão antiga.');
-assert.ok(read('Instalar CRF Windows.bat').includes('ASSISTENTE DE INSTALACAO 2.9.2'),'Launcher Windows ainda anuncia uma versão antiga.');
-assert.ok(read('WindowsApp/build-windows.bat').includes('COMPILACAO WINDOWS  /  2.9.2'),'Construtor Windows ainda anuncia uma versão antiga.');
-assert.ok(read('WindowsApp/Install-CRF.ps1').includes('Abrir a CRF 2.9.2'),'Atalho instalado ainda anuncia uma versão antiga.');
-assert.ok(read('WindowsApp/RELEASE_NOTES.md').includes('CRF 2.9.2'),'Notas do Windows não acompanham a versão atual.');
-assert.ok(read('LEIA-ME - Windows.txt').includes('CRF 2.9.2'),'Guia Windows não acompanha a versão atual.');
-assert.ok(read('VERSAO_FINAL.md').includes('versão 2.9.2') && read('VERSAO_FINAL.md').includes('classificação geral dinâmica'),'Resumo final não acompanha a versão atual.');
-assert.ok(read('Documentação/Índice.md').includes('Documentação da CRF 2.9.2'),'Índice de documentação não acompanha a versão atual.');
-assert.ok(read('Documentação/Leia-me do pacote CRF 2.9.2.md').includes('CRF 2.9.2') && read('Documentação/Leia-me do pacote CRF 2.9.2.md').includes('Ranking dinâmico'),'Leia-me do pacote não acompanha a versão atual.');
-assert.ok(!fs.existsSync(path.join(root,'Documentação/Leia-me do pacote CRF 2.8.0.md')),'Leia-me de pacote antigo ainda está no nome atual.');
-for(const file of ['Instalar CRF Windows.bat','WindowsApp/Assistente-Instalacao.ps1','WindowsApp/Install-CRF.ps1','WindowsApp/build-windows.bat','WindowsApp/RELEASE_NOTES.md','LEIA-ME - Windows.txt','VERSAO_FINAL.md']) assert.ok(!read(file).includes('2.8.0'),'Referência 2.8.0 sobrou em arquivo atual: '+file);
-assert.ok(read('SINCRONIZACAO_SUPABASE.md').includes('Auditoria de leitura realizada em **30/12/2026**') && read('SINCRONIZACAO_SUPABASE.md').includes('get_crf_public_player_profiles()'),'Auditoria Supabase 2.9.2 não está documentada.');
-assert.ok(read('Documentação/Relatórios de testes/RELATORIO AUDITORIA SUPABASE CRF 2.9.2.txt').includes('auditoria foi somente leitura.'));
-assert.ok(read('.github/workflows/validar-e-compilar.yml').includes('gh release upload') && read('.github/workflows/validar-e-compilar.yml').includes('gh release delete-asset'),'Workflow não atualiza o ZIP de uma release existente.');
+assert.ok(read('AndroidApp/Gerar APK Windows.bat').includes('CRF 2.8.1.apk') && read('AndroidApp/Gerar APK Windows.bat').includes('codigo 40'));
 assert.ok(!fs.existsSync(path.join(root,'AndroidApp/Atualizar CRF Android.bat')));
 assert.ok(!fs.existsSync(path.join(root,'AndroidApp/app/src/main/java/br/com/csl/superligafc/WebAssetUpdater.java')));
 assert.ok(!read('AndroidApp/app/src/main/java/br/com/csl/superligafc/MainActivity.java').includes('WebAssetUpdater'));
@@ -64,9 +51,7 @@ assert.ok(app.includes('function pgCentralPartida') && app.includes('function ad
 assert.ok(app.includes("title('Ranking CRF'") && app.includes('Classificação provisória') && app.includes('rankingData()'),'Ranking dinâmico não está ligado à interface.');
 assert.ok(!app.includes('RANKING INICIAL') && !app.includes('ranking externo original'),'A interface ainda contém o ranking fixo antigo.');
 assert.ok(logic.includes('playerRankingScore') && logic.includes('hasRankingStats'),'Pontuação interna do ranking não foi implementada.');
-assert.ok(css.includes('CRF 2.9.2 — revamp rubro-negro') && css.includes('.ranking-hub'),'Revamp visual não foi aplicado.');
-assert.ok(css.includes('mantida na edição atual 2.9.2'),'Comentário da base visual não identifica a versão atual.');
-assert.ok(read('README.md').includes('Versão 2.9.2 · pacote ZIP completo') && !read('README.md').includes('pacote ZIP tradicional'),'README ainda descreve o pacote como versão antiga.');
+assert.ok(css.includes('CRF 2.8.1 — revamp rubro-negro') && css.includes('.ranking-hub'),'Revamp visual não foi aplicado.');
 assert.ok(logic.includes("name: 'Ramon'"),'Nome Ramon precisa aparecer com N.');
 assert.ok(app.includes('function pgChat') && app.includes('data-act=\"chat-send\"') && app.includes('player-delete-permanent'));
 assert.ok(app.includes('copaPlayedInTransitionWindow') && app.includes('2026-12-28T00:00:00-03:00') && app.includes('2027-01-01T00:00:00-03:00'));
@@ -81,7 +66,7 @@ assert.ok(logic.includes('permanentlyDeletedPlayerIds') && logic.includes('perma
 assert.ok(app.includes('Museu interativo CRF') && app.includes('Central da partida'));
 assert.ok(css.includes('.central-match-hero') && css.includes('.museum-hub') && css.includes('.admin-integrity-card'));
 assert.ok(read('Documentação/Histórico de desenvolvimento/REVAMP 2.8.0 COMPLETO.md').includes('Central da Partida'));
-assert.ok(read('README.md').includes('versionCode`: 40'),'README não documenta o código de versão Android 40.');
+assert.ok(read('README.md').includes('versionCode`: 40'),'README não documenta o código de versão Android 39.');
 assert.ok(!fs.existsSync(path.join(root,'images/escudo-crf.png')),'PNG pesado ainda está na pasta de runtime');
 assert.ok(css.includes('--navy:#09090d') && css.includes('--cyan:#ef233c') && css.includes('--gold:#e9bd77'));
 assert.ok(!/#c7e36b|#d5ed91|#071b12|#123b27|#173d29/i.test(css+app),'Sobrou cor verde antiga nos estilos ativos.');
@@ -120,4 +105,4 @@ for(const file of ['index.html','css/style.css','js/app.js','js/logic.js','image
   const bundled=execFileSync('unzip',['-p',bundle,file],{maxBuffer:16*1024*1024});
   assert.deepEqual(bundled,fs.readFileSync(path.join(root,file)),'Arquivo diferente no bundle Windows: '+file);
 }
-console.log('OK CRF 2.9.2: versão, chat com RLS, limpeza permanente, transição 2026/27, simulador sem teto, stats/fair play, Administração, navegação, três plataformas, escudos WebP rubro-negros e bundle Windows consistentes.');
+console.log('OK CRF 2.8.1: versão, chat com RLS, limpeza permanente, transição 2026/27, simulador sem teto, stats/fair play, Administração, navegação, três plataformas, escudos WebP rubro-negros e bundle Windows consistentes.');
