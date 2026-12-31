@@ -11,7 +11,7 @@ assert.ok(assistant.includes('Criar atalho na Área de Trabalho')&&assistant.inc
 assert.ok(build.includes('dotnet publish')&&build.includes('dist\\SuperLigaFC.exe'));
 assert.ok(!build.toLowerCase().includes('velopack')&&!build.includes('vpk '));
 assert.ok(!app.includes('Velopack')&&!app.includes('CheckForUpdatesAsync')&&!app.includes('GithubSource'));
-assert.ok(project.includes('<Version>2.8.0</Version>')&&!project.includes('Velopack'));
+assert.ok(project.includes('<Version>2.8.1</Version>')&&!project.includes('Velopack'));
 assert.ok(app.includes('WebView2Profile')&&app.includes('ExtractSiteBundleIfChanged'));
 assert.ok(!workflow.includes('CRFInstaller.exe')&&!workflow.includes('vpk pack')&&!workflow.includes('CRF-Android-Web-'));
 assert.ok(notes.includes('Não há atualização automática')&&notes.includes('ZIP'));

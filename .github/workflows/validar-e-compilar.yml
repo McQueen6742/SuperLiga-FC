@@ -1,4 +1,4 @@
-name: Validar e empacotar CRF 2.8.0
+name: Validar e empacotar CRF 2.8.1
 
 on:
   push:

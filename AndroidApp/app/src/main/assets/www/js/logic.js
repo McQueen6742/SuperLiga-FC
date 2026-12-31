@@ -12,12 +12,12 @@
 
   /* ---------- Dados fixos oficiais ---------- */
   var PLAYERS = [
-    { id: 'rodrigo', name: 'Rodrigo', rank: 1, group: 'A' },
-    { id: 'ramom', name: 'Ramom', rank: 2, group: 'B' },
-    { id: 'manoel', name: 'Manoel', rank: 3, group: 'B' },
-    { id: 'maria', name: 'Maria', rank: 4, group: 'A' },
-    { id: 'juninho', name: 'Juninho', rank: 5, group: 'B' },
-    { id: 'carlos', name: 'Carlos', rank: 6, group: 'A' }
+    { id: 'rodrigo', name: 'Rodrigo', group: 'A' },
+    { id: 'ramom', name: 'Ramon', group: 'B' },
+    { id: 'manoel', name: 'Manoel', group: 'B' },
+    { id: 'maria', name: 'Maria', group: 'A' },
+    { id: 'juninho', name: 'Juninho', group: 'B' },
+    { id: 'carlos', name: 'Carlos', group: 'A' }
   ];
   var BASE_PLAYERS = PLAYERS.slice();
   var GROUPS = { A: ['rodrigo', 'maria', 'carlos'], B: ['ramom', 'manoel', 'juninho'] };
@@ -47,7 +47,7 @@
       var id = String(raw.id || '').toLowerCase();
       var playerName = String(raw.name || '').trim().replace(/\s+/g, ' ').slice(0, 40);
       if (!/^[a-z0-9][a-z0-9_-]{1,39}$/.test(id) || baseIds[id] || seen[id] || !playerName) return;
-      seen[id] = true; CUSTOM_PLAYERS.push({ id: id, name: playerName, rank: Number.isInteger(Number(raw.rank)) ? Math.max(7, Math.min(9999, Number(raw.rank))) : BASE_PLAYERS.length + CUSTOM_PLAYERS.length + 1, group: 'SL', custom: true });
+      seen[id] = true; CUSTOM_PLAYERS.push({ id: id, name: playerName, group: 'SL', custom: true });
     });
     PLAYERS.length = 0;
     BASE_PLAYERS.forEach(function (p) { PLAYERS.push(p); });
@@ -452,8 +452,7 @@
     var id = 'sl-' + slug, suffix = 2;
     while (PLAYER[id]) { id = 'sl-' + slug + '-' + suffix; suffix++; }
     state.customPlayers = Array.isArray(state.customPlayers) ? state.customPlayers : [];
-    var rank = PLAYERS.reduce(function (max, p) { return Math.max(max, Number(p.rank) || 0); }, 0) + 1;
-    var player = { id: id, name: playerName, rank: rank, group: 'SL' };
+    var player = { id: id, name: playerName, group: 'SL' };
     state.customPlayers.push(player);
     state.superligaInactivePlayers = (state.superligaInactivePlayers || []).filter(function (x) { return x !== id; });
     setCustomPlayers(state.customPlayers);
@@ -548,11 +547,15 @@
     setCustomPlayers(state.customPlayers);
     return { ok: true, msg: playerName + ' e os registros locais vinculados foram apagados definitivamente.' };
   }
-  function simulateMatch(p1id, p2id, randomFn) {
+  function simulateMatch(p1id, p2id, randomFn, rankingScores, rankingPositions, rankingProvisional) {
     p1id = String(p1id || ''); p2id = String(p2id || '');
     if (!PLAYER[p1id] || !PLAYER[p2id]) return fail('Selecione dois participantes válidos.');
     if (p1id === p2id) return fail('Escolha dois participantes diferentes.');
     var random = typeof randomFn === 'function' ? randomFn : Math.random;
+    var rank1 = rankingPositions && Number(rankingPositions[p1id]);
+    var rank2 = rankingPositions && Number(rankingPositions[p2id]);
+    if (!Number.isInteger(rank1) || rank1 < 1) rank1 = null;
+    if (!Number.isInteger(rank2) || rank2 < 1) rank2 = null;
     function unit() {
       var value = Number(random());
       if (!isFinite(value)) value = 0.5;
@@ -560,9 +563,9 @@
     }
     function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
     function strength(id) {
-      var rank = Number(PLAYER[id].rank);
-      if (!isFinite(rank) || rank < 1) rank = 9999;
-      return Math.max(24, Math.round(100 - 4 * (rank - 1)));
+      var score = rankingScores && Number(rankingScores[id]);
+      if (!isFinite(score)) score = 0;
+      return Math.max(24, Math.min(100, Math.round(70 + score * 0.32)));
     }
     function poissonMass(lambda, maxGoal) {
       var values = [], probability = Math.exp(-lambda), cumulative = 0;
@@ -613,7 +616,6 @@
       return 1.06; // igualdade tende a abrir um pouco no fim
     }
 
-    var rank1 = Number(PLAYER[p1id].rank) || 9999, rank2 = Number(PLAYER[p2id].rank) || 9999;
     var rating1 = strength(p1id), rating2 = strength(p2id);
     // Diferenças de ranking influenciam o favoritismo, mas não tornam o resultado certo.
     var rankingAdvantage = clamp((rating1 - rating2) * 0.018, -0.9, 0.9);
@@ -689,7 +691,7 @@
       ok: true, simulated: true, duration: 90, p1id: p1id, p2id: p2id, s1: totalGoals1, s2: totalGoals2,
       halftime1: first1, halftime2: first2, secondHalfGoals1: second1, secondHalfGoals2: second2,
       winner: totalGoals1 === totalGoals2 ? null : (totalGoals1 > totalGoals2 ? p1id : p2id), draw: totalGoals1 === totalGoals2,
-      rank1: rank1, rank2: rank2, strength1: rating1, strength2: rating2,
+      rank1: rank1, rank2: rank2, rankingProvisional: rankingProvisional === true, strength1: rating1, strength2: rating2,
       expectedGoals1: Number(expected1.toFixed(2)), expectedGoals2: Number(expected2.toFixed(2)),
       probabilities: odds, stats: stats, events: events
     };
@@ -702,7 +704,7 @@
     var rows = {};
     var roster = includeInactive ? PLAYERS : activePlayers(state);
     roster.forEach(function (p) {
-      rows[p.id] = { id: p.id, name: p.name, rank: p.rank, pj: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0, sg: 0, pts: 0 };
+      rows[p.id] = { id: p.id, name: p.name, pj: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0, sg: 0, pts: 0 };
     });
     (state.superligaMatches || []).forEach(function (m) {
       if (!m || m.status !== 'finished' || !rows[m.p1id] || !rows[m.p2id] || !isInt(m.s1) || !isInt(m.s2)) return;
@@ -713,7 +715,7 @@
       else { a.e++; b.e++; a.pts++; b.pts++; }
     });
     var table = roster.map(function (p) { var r = rows[p.id]; r.sg = r.gp - r.gc; r.aproveitamento = r.pj ? Math.round((r.pts / (r.pj * 3)) * 100) : 0; return r; });
-    table.sort(function (a, b) { return b.pts - a.pts || b.v - a.v || b.sg - a.sg || b.gp - a.gp || a.rank - b.rank; });
+    table.sort(function (a, b) { return b.pts - a.pts || b.v - a.v || b.sg - a.sg || b.gp - a.gp || a.name.localeCompare(b.name, 'pt-BR'); });
     return table;
   }
   function generateSuperligaMatch(state, randomSource) {
@@ -825,9 +827,9 @@
   function playerStats(state, includeSuperliga) {
     var rows = {};
     PLAYERS.forEach(function (p) {
-      rows[p.id] = { id: p.id, name: p.name, group: p.group, rank: p.rank, pj: 0, v: 0, e: 0, d: 0,
+      rows[p.id] = { id: p.id, name: p.name, group: p.group, pj: 0, v: 0, e: 0, d: 0,
         goals: 0, goalsAgainst: 0, assists: 0, yellowCards: 0, redCards: 0, mvp: 0,
-        penaltiesWon: 0, penaltiesLost: 0, walkovers: 0, points: 0 };
+        penaltiesWon: 0, penaltiesLost: 0, walkovers: 0, points: 0, throwIns: 0, corners: 0 };
     });
     MATCH_DEFS.forEach(function (def) {
       var o = validOfficial(state, def.id);
@@ -849,9 +851,13 @@
         if (pw) pw.penaltiesWon++;
         if (pl) pl.penaltiesLost++;
       }
-      var assists = detail.assists || {}, yellow = detail.yellowCards || {}, red = detail.redCards || {};
+      var assists = detail.assists || {}, yellow = detail.yellowCards || {}, red = detail.redCards || {}, throwIns = detail.throwIns || {}, corners = detail.corners || {};
       a.assists += isInt(assists[a.id]) ? assists[a.id] : 0;
       b.assists += isInt(assists[b.id]) ? assists[b.id] : 0;
+      a.throwIns += isInt(throwIns[a.id]) ? throwIns[a.id] : 0;
+      b.throwIns += isInt(throwIns[b.id]) ? throwIns[b.id] : 0;
+      a.corners += isInt(corners[a.id]) ? corners[a.id] : 0;
+      b.corners += isInt(corners[b.id]) ? corners[b.id] : 0;
       a.yellowCards += isInt(yellow[a.id]) ? yellow[a.id] : 0;
       b.yellowCards += isInt(yellow[b.id]) ? yellow[b.id] : 0;
       a.redCards += isInt(red[a.id]) ? red[a.id] : 0;
@@ -878,7 +884,7 @@
   }
   function superligaPlayerStats(state) {
     var rows = {};
-    PLAYERS.forEach(function (p) { rows[p.id] = { id:p.id, name:p.name, pj:0, v:0, e:0, d:0, goals:0, goalsAgainst:0, points:0, mvp:0, yellowCards:0, redCards:0 }; });
+    PLAYERS.forEach(function (p) { rows[p.id] = { id:p.id, name:p.name, pj:0, v:0, e:0, d:0, goals:0, goalsAgainst:0, points:0, mvp:0, yellowCards:0, redCards:0, throwIns:0, corners:0 }; });
     (state.superligaMatches || []).forEach(function (m) {
       if (!m || m.status !== 'finished' || !rows[m.p1id] || !rows[m.p2id]) return;
       var a = rows[m.p1id], b = rows[m.p2id];
@@ -894,6 +900,19 @@
       if (m.mvpId === a.id || m.mvpId === b.id) rows[m.mvpId].mvp++;
     });
     return PLAYERS.map(function (p) { var x=rows[p.id]; x.sg=x.goals-x.goalsAgainst; x.aproveitamento=x.pj?Math.round(x.points/(x.pj*3)*100):0; return x; });
+  }
+
+  function playerRankingScore(row) {
+    row = row || {};
+    function n(key) { var value = Number(row[key]); return isFinite(value) ? value : 0; }
+    return n('points') * 1.15 + n('pj') * 0.15 + n('v') * 0.25 + n('e') * 0.1 - n('d') * 0.25 +
+      n('goals') * 1.4 - n('goalsAgainst') * 0.45 + n('assists') * 0.75 + n('mvp') * 2.25 +
+      n('penaltiesWon') * 0.5 - n('penaltiesLost') * 0.5 - n('yellowCards') * 1.15 - n('redCards') * 2.75 +
+      n('walkovers') * 0.5 + n('corners') * 0.15 + n('throwIns') * 0.03;
+  }
+  function hasRankingStats(rows) {
+    var fields = ['pj','v','e','d','goals','goalsAgainst','assists','yellowCards','redCards','mvp','penaltiesWon','penaltiesLost','walkovers','points','throwIns','corners'];
+    return (rows || []).some(function (row) { return fields.some(function (field) { return Number(row && row[field]) > 0; }); });
   }
 
   function headToHead(state) {
@@ -1157,7 +1176,7 @@
     var st = createInitialState(Number.isInteger(requestedSeason) && requestedSeason >= 2020 && requestedSeason <= 9999 ? requestedSeason : 2026);
     st.migratedFromVersion = Number.isInteger(Number(raw.version)) ? Number(raw.version) : 1;
     st.permanentlyDeletedPlayerIds = permanentIds;
-    st.customPlayers = customPlayers.map(function (p) { return { id: p.id, name: p.name, rank: p.rank, group: 'SL' }; });
+    st.customPlayers = customPlayers.map(function (p) { return { id: p.id, name: p.name, group: 'SL' }; });
     st.superligaInactivePlayers = Array.isArray(raw.superligaInactivePlayers) ? raw.superligaInactivePlayers.filter(function (id, i, arr) { return PLAYER[String(id)] && arr.indexOf(id) === i; }).slice(0, 60) : [];
     st.superligaDeletedPlayers = Array.isArray(raw.superligaDeletedPlayers) ? raw.superligaDeletedPlayers.filter(function (id, i, arr) { return PLAYER[String(id)] && PLAYER[String(id)].group === 'SL' && arr.indexOf(id) === i; }).slice(0, 50) : [];
     MATCH_DEFS.forEach(function (d) {
@@ -1278,7 +1297,7 @@
   function sanitizeState(raw) {
     // A validação pode precisar conhecer o elenco importado, mas nunca deve
     // modificar o elenco ativo antes de o usuário confirmar a restauração.
-    var previousCustomPlayers = CUSTOM_PLAYERS.map(function (p) { return { id: p.id, name: p.name, rank: p.rank }; });
+    var previousCustomPlayers = CUSTOM_PLAYERS.map(function (p) { return { id: p.id, name: p.name }; });
     try { return sanitizeStateInternal(raw); }
     finally { setCustomPlayers(previousCustomPlayers); }
   }
@@ -1309,7 +1328,7 @@
     sanitizeState: sanitizeState, addHistory: addHistory,
     timerDetails: timerDetails, setTimer: setTimer, startTimer: startTimer,
     pauseTimer: pauseTimer, resetTimer: resetTimer, syncTimer: syncTimer,
-    playerStats: playerStats, superligaPlayerStats: superligaPlayerStats, headToHead: headToHead, playerForm: playerForm, saveMatchSheet: saveMatchSheet, setFeaturedMatch: setFeaturedMatch,
+    playerStats: playerStats, superligaPlayerStats: superligaPlayerStats, playerRankingScore: playerRankingScore, hasRankingStats: hasRankingStats, headToHead: headToHead, playerForm: playerForm, saveMatchSheet: saveMatchSheet, setFeaturedMatch: setFeaturedMatch,
     publishNotice: publishNotice, deleteNotice: deleteNotice, archiveSeason: archiveSeason, startNextSeason: startNextSeason, bracketSignature: bracketSignature, generateBracket: generateBracket, addAudit: addAudit, awards: awards,
     setSuperligaPresence: setSuperligaPresence, generateSuperligaMatch: generateSuperligaMatch, confirmSuperligaResult: confirmSuperligaResult, removeSuperligaMatch: removeSuperligaMatch, superligaTable: superligaTable
   };
