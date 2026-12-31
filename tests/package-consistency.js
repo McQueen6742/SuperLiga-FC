@@ -65,6 +65,8 @@ assert.ok(app.includes("title('Ranking CRF'") && app.includes('Classificação p
 assert.ok(!app.includes('RANKING INICIAL') && !app.includes('ranking externo original'),'A interface ainda contém o ranking fixo antigo.');
 assert.ok(logic.includes('playerRankingScore') && logic.includes('hasRankingStats'),'Pontuação interna do ranking não foi implementada.');
 assert.ok(css.includes('CRF 2.9.2 — revamp rubro-negro') && css.includes('.ranking-hub'),'Revamp visual não foi aplicado.');
+assert.ok(css.includes('mantida na edição atual 2.9.2'),'Comentário da base visual não identifica a versão atual.');
+assert.ok(read('README.md').includes('Versão 2.9.2 · pacote ZIP completo') && !read('README.md').includes('pacote ZIP tradicional'),'README ainda descreve o pacote como versão antiga.');
 assert.ok(logic.includes("name: 'Ramon'"),'Nome Ramon precisa aparecer com N.');
 assert.ok(app.includes('function pgChat') && app.includes('data-act=\"chat-send\"') && app.includes('player-delete-permanent'));
 assert.ok(app.includes('copaPlayedInTransitionWindow') && app.includes('2026-12-28T00:00:00-03:00') && app.includes('2027-01-01T00:00:00-03:00'));
