@@ -2647,7 +2647,8 @@
     }
     if (e.target && e.target.id === 'museum-season-filter') applyMuseumFilters();
   });
-  var globalSearchTimer = null, museumSearchTimer = null;\n  document.addEventListener('input', function (e) {
+  var globalSearchTimer = null, museumSearchTimer = null;
+  document.addEventListener('input', function (e) {
     if (e.target && e.target.getAttribute && e.target.getAttribute('data-sim-group')) { updateGroupSimulation(e.target.getAttribute('data-sim-group')); return; }
     if (e.target && (e.target.id === 'f-s1' || e.target.id === 'f-s2')) updateTieUI();
     if (e.target && e.target.id === 'crf-global-search') { var searchValue=e.target.value; if(globalSearchTimer && window.clearTimeout)window.clearTimeout(globalSearchTimer); else if(globalSearchTimer && typeof clearTimeout==='function')clearTimeout(globalSearchTimer); globalSearchTimer=(window.setTimeout?window.setTimeout.bind(window):setTimeout)(function(){var box=document.getElementById('crf-search-results');if(box&&document.getElementById('crf-global-search'))box.innerHTML=globalSearchResults(searchValue);},100); }
