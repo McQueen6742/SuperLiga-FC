@@ -1,5 +1,13 @@
 # Histórico público de atualizações CRF
 
+## 2.8.2 — Otimização adaptativa de desempenho (estável)
+- Núcleo de desempenho identifica dispositivos modestos e inicia com efeitos visuais leves; a opção manual de animações continua disponível.
+- Sombras, desfoques, filtros e transições caros são reduzidos no perfil leve.
+- Pesquisa global e filtros do Museu usam debounce para evitar atualizações sucessivas a cada tecla.
+- A navegação evita operações redundantes de rolagem.
+- O polling de segurança da nuvem foi ajustado para 15 segundos; Realtime permanece ativo.
+- Web, Android e Windows sincronizados; nenhum dado, tabela ou política do Supabase foi substituído.
+
 ## 2.8.1 — Ranking por desempenho e revamp visual (estável)
 - O ranking inicial fixo foi substituído por uma classificação geral dinâmica da CRF.
 - Antes dos primeiros registros oficiais, a ordem é provisória e alfabética.
