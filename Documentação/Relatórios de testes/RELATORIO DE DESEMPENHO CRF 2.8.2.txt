@@ -1,0 +1,18 @@
+CRF 2.8.2 — RELATÓRIO DE OTIMIZAÇÃO
+Data: 31/12/2026
+
+Escopo
+- Camada de desempenho adaptativa para dispositivos com até quatro núcleos reportados ou até 4 GB de memória reportada.
+- Redução de efeitos visuais custosos quando o perfil leve é ativado.
+- Debounce para pesquisa global e filtros do Museu.
+- Restauração de rolagem sem operação quando a posição já está correta.
+- Polling de segurança ajustado para 15 segundos; Realtime permanece ativado.
+
+Compatibilidade
+- Arquivos da interface sincronizados para Android.
+- Bundle Windows inclui a nova camada CSS/JS por meio do empacotamento padrão das pastas css/ e js/.
+- Preferência manual de animações preservada.
+- Dados locais, backups e tabelas do Supabase não são alterados.
+
+Validação automatizada
+O workflow executa os testes funcionais existentes, o teste dedicado da camada de desempenho, a verificação de consistência entre plataformas e builds Android/Windows. Não é reivindicado um aumento fixo de FPS: o ganho depende do aparelho, da página e do navegador.
