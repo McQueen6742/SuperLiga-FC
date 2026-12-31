@@ -27,13 +27,13 @@ assert.ok(read('WindowsApp/build-windows.bat').includes('COMPILACAO WINDOWS  /  
 assert.ok(read('WindowsApp/Install-CRF.ps1').includes('Abrir a CRF 2.9.2'),'Atalho instalado ainda anuncia uma versão antiga.');
 assert.ok(read('WindowsApp/RELEASE_NOTES.md').includes('CRF 2.9.2'),'Notas do Windows não acompanham a versão atual.');
 assert.ok(read('LEIA-ME - Windows.txt').includes('CRF 2.9.2'),'Guia Windows não acompanha a versão atual.');
-assert.ok(read('VERSAO_FINAL.md').includes('versão 2.9.2') && read('VERSAO_FINAL.md').includes('ranking geral dinâmica'),'Resumo final não acompanha a versão atual.');
+assert.ok(read('VERSAO_FINAL.md').includes('versão 2.9.2') && read('VERSAO_FINAL.md').includes('classificação geral dinâmica'),'Resumo final não acompanha a versão atual.');
 assert.ok(read('Documentação/Índice.md').includes('Documentação da CRF 2.9.2'),'Índice de documentação não acompanha a versão atual.');
 assert.ok(read('Documentação/Leia-me do pacote CRF 2.9.2.md').includes('CRF 2.9.2') && read('Documentação/Leia-me do pacote CRF 2.9.2.md').includes('Ranking dinâmico'),'Leia-me do pacote não acompanha a versão atual.');
 assert.ok(!fs.existsSync(path.join(root,'Documentação/Leia-me do pacote CRF 2.8.0.md')),'Leia-me de pacote antigo ainda está no nome atual.');
 for(const file of ['Instalar CRF Windows.bat','WindowsApp/Assistente-Instalacao.ps1','WindowsApp/Install-CRF.ps1','WindowsApp/build-windows.bat','WindowsApp/RELEASE_NOTES.md','LEIA-ME - Windows.txt','VERSAO_FINAL.md']) assert.ok(!read(file).includes('2.8.0'),'Referência 2.8.0 sobrou em arquivo atual: '+file);
 assert.ok(read('SINCRONIZACAO_SUPABASE.md').includes('Auditoria de leitura realizada em **30/12/2026**') && read('SINCRONIZACAO_SUPABASE.md').includes('get_crf_public_player_profiles()'),'Auditoria Supabase 2.9.2 não está documentada.');
-assert.ok(read('Documentação/Relatórios de testes/RELATORIO AUDITORIA SUPABASE CRF 2.9.2.txt').includes('Auditoria foi somente leitura.'));
+assert.ok(read('Documentação/Relatórios de testes/RELATORIO AUDITORIA SUPABASE CRF 2.9.2.txt').includes('auditoria foi somente leitura.'));
 assert.ok(read('.github/workflows/validar-e-compilar.yml').includes('gh release upload') && read('.github/workflows/validar-e-compilar.yml').includes('gh release delete-asset'),'Workflow não atualiza o ZIP de uma release existente.');
 assert.ok(!fs.existsSync(path.join(root,'AndroidApp/Atualizar CRF Android.bat')));
 assert.ok(!fs.existsSync(path.join(root,'AndroidApp/app/src/main/java/br/com/csl/superligafc/WebAssetUpdater.java')));
