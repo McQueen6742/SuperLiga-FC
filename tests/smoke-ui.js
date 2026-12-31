@@ -51,7 +51,7 @@ console.log('OK calendário festivo, Natal, Páscoa, Carnaval e remoção da dec
 location.hash='#inicio'; window.__SL_APP__.refresh();
 if (el('brand-logo').src !== 'images/escudo-crf.webp' || !el('view').innerHTML.includes('images/escudo-superliga.webp') || !el('view').innerHTML.includes('images/escudo-copa-reinaldo.webp') || !el('view').innerHTML.includes('images/escudo-crf.webp')) throw new Error('O início deve exibir o escudo CRF e os escudos nos cartões de cada competição.');
 const pages={
-  inicio:'UNIVERSO', superliga:'Quem está presente?', 'copa-reinaldo':'COPA REINALDO', simular:'Simular partida', participantes:'Ver perfil completo', sumulas:'Súmulas das partidas',
+  inicio:'UNIVERSO', superliga:'Quem está presente?', 'copa-reinaldo':'COPA REINALDO', simular:'Simular partida', participantes:'Ver perfil completo', ranking:'Ranking CRF', sumulas:'Súmulas das partidas',
   confrontos:'Histórico de confrontos', estatisticas:'Estatísticas da Copa Reinaldo e SuperLiga', historia:'História das competições CRF', grupos:'Grupos da Copa Reinaldo',
   comunicados:'Central de Comunicados', calendario:'Calendário da Copa Reinaldo', resultados:'Resultados',
   'mata-mata':'Mata-mata', podio:'Pódio', sequencias:'Sequência de resultados', rivalidades:'Rivalidades', conquistas:'Galeria de conquistas', temporadas:'Temporadas', auditoria:'Auditoria de resultados', notificacoes:'Central de notificações', compartilhar:'Cartões de compartilhamento', atualizacoes:'Histórico de atualizações'
@@ -74,6 +74,7 @@ const simulateButton={innerHTML:'',attrs:{},getAttribute(k){return k==='data-act
 emit('click',{target:simulateButton});
 const simulationHtml=el('match-sim-result').innerHTML;
 for(const item of ['PLACAR NO INTERVALO','Gols esperados','Finalizações','Bolas na trave','LINHA DO TEMPO','Impedimentos']) if(!simulationHtml.toLowerCase().includes(item.toLowerCase())) throw new Error('Relatório ultra realista do simulador está incompleto: '+item);
+if(/Força\s+\d+/i.test(simulationHtml)) throw new Error('O cálculo interno de força apareceu na simulação.');
 console.log('OK simulador entrega placar por tempo, xG, estatísticas e linha do tempo detalhada');
 location.hash='#mais'; window.__SL_APP__.refresh();
 const moreHtml=el('view').innerHTML;
@@ -104,11 +105,18 @@ if(window.scrollY!==210) throw new Error('A rolagem da aba Mais não foi restaur
 console.log('OK rolagem preservada individualmente por aba');
 location.hash='#atualizacoes'; window.__SL_APP__.refresh();
 const releaseHtml=el('view').innerHTML;
-for(const v of ['1.2.0','1.2.1','1.3.0','1.3.1','1.3.2','1.4.0','1.4.1','1.4.2','1.5.0','1.6.0','1.7.0','1.8.0','1.9.0','1.9.1','1.9.2','1.9.3','1.9.4','1.9.5','1.9.51','2.0.0','2.1.0','2.2.0','2.3.0','2.3.1','2.3.2','2.4.0 Beta','2.5.0','2.5.1','2.6.0','2.7.0','2.8.0','2.8.0 Beta 1','2.8.0 Beta 2']) if(!releaseHtml.includes('release-version">'+v+'<')) throw new Error('Histórico público sem a versão '+v);
+for(const v of ['2.9.2','1.2.0','1.2.1','1.3.0','1.3.1','1.3.2','1.4.0','1.4.1','1.4.2','1.5.0','1.6.0','1.7.0','1.8.0','1.9.0','1.9.1','1.9.2','1.9.3','1.9.4','1.9.5','1.9.51','2.0.0','2.1.0','2.2.0','2.3.0','2.3.1','2.3.2','2.4.0 Beta','2.5.0','2.5.1','2.6.0','2.7.0','2.8.0','2.8.0 Beta 1','2.8.0 Beta 2']) if(!releaseHtml.includes('release-version">'+v+'<')) throw new Error('Histórico público sem a versão '+v);
 if(releaseHtml.includes('Prévia das datas comemorativas') || releaseHtml.includes('Painel da CRF') || releaseHtml.includes('Identidades') || releaseHtml.includes('Feedback recebido')) throw new Error('Histórico público revelou uma ferramenta exclusiva da Administração.');
 if(!releaseHtml.includes('modo de decoração para datas festivas')) throw new Error('Histórico público não menciona o modo de decoração para datas festivas.');
 location.hash='#mais'; window.__SL_APP__.refresh();
 if(!el('view').innerHTML.includes('Histórico de atualizações')) throw new Error('A aba Mais não contém o acesso ao histórico público.');
+const rankingStateBefore=JSON.parse(JSON.stringify(window.__SL_APP__.getState()));
+window.__SL_APP__.applyRemoteState(SL.createInitialState(2026));
+location.hash='#ranking'; window.__SL_APP__.refresh();
+const rankingMarkup=el('view').innerHTML;
+if(!rankingMarkup.includes('ordem alfabética') || rankingMarkup.indexOf('Carlos')>rankingMarkup.indexOf('Juninho') || rankingMarkup.indexOf('Juninho')>rankingMarkup.indexOf('Manoel') || rankingMarkup.indexOf('Manoel')>rankingMarkup.indexOf('Maria') || rankingMarkup.indexOf('Maria')>rankingMarkup.indexOf('Ramon') || rankingMarkup.indexOf('Ramon')>rankingMarkup.indexOf('Rodrigo')) throw new Error('Ranking provisório deve iniciar em ordem alfabética.');
+if(rankingMarkup.includes('pontuação interna') || rankingMarkup.toLowerCase().includes('ranking inicial')) throw new Error('Pontuação interna ou ranking inicial antigo apareceu na interface.');
+window.__SL_APP__.applyRemoteState(rankingStateBefore);
 const moreToolsDetails={open:true,matches(sel){return sel==='details.more-advanced-tools';}};
 document.querySelector=function(sel){if(sel==='details.more-advanced-tools')return moreToolsDetails;return sel==='.brand-logo'?el('brand-logo'):(sel==='.nav'?navShell:null);};
 emit('toggle',{target:moreToolsDetails});
@@ -122,7 +130,7 @@ location.hash='#inicio'; window.__SL_APP__.refresh();
 document.querySelector=function(sel){return sel==='.brand-logo'?el('brand-logo'):(sel==='.nav'?navShell:null);};
 location.hash='#mais'; window.__SL_APP__.refresh();
 if(el('view').innerHTML.includes('more-advanced-tools mt" open')) throw new Error('Ferramentas adicionais deveria continuar fechada após ser recolhida manualmente.');
-console.log('OK histórico público: 33 entradas, acesso na aba Mais e sem ferramentas internas.');
+console.log('OK histórico público: 34 entradas, acesso na aba Mais e sem ferramentas internas.');
 
 location.hash='#notificacoes'; window.__SL_APP__.refresh();
 if (!el('view').innerHTML.includes('Não receber notificações')) throw new Error('Controle para pausar notificações não apareceu.');
