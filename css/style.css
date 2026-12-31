@@ -2365,7 +2365,7 @@ body::after{background:radial-gradient(760px 420px at 88% -8%,rgba(239,35,60,.16
 @media(prefers-reduced-motion:reduce){.museum-match-link,.central-match-hero,.museum-edition-card{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
 
-/* CRF 2.8.0 — revamp rubro-negro, leve e responsivo */
+/* Base visual rubro-negra introduzida na CRF 2.8.0 e mantida na edição atual 2.9.2. */
 .crf-modern-280 {
   --crf-red-280:#a9192d; --crf-red-bright-280:#d52d45; --crf-black-280:#09080b;
   --crf-panel-280:#171217; --crf-panel-2-280:#211920; --crf-line-280:rgba(231,195,151,.16);
